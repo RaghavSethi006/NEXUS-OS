@@ -1,0 +1,40 @@
+/* System monitor. Meters stack in one column and never overflow their card,
+   whatever size the widget is. */
+
+.nx-sysmon {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-sm);
+  overflow: hidden;
+  font: var(--fs-mono) var(--mono);
+  color: var(--ink);
+}
+
+.nx-sysmon .nx-ameter {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fullscreen: the stage is the meter — larger type, roomier gaps. */
+.nx-sysmon[data-mode='full'] {
+  gap: var(--s-lg);
+  padding: 0 var(--s-lg);
+  font-size: var(--fs-body);
+}
+
+.nx-sysmon[data-mode='full'] .nx-ameter {
+  font-size: var(--fs-frame);
+}
+
+/* No telemetry yet: the honest empty state fills the card, centred. */
+.nx-sysmon-empty {
+  height: 100%;
+  padding: 0 var(--s-sm);
+}
+
+.nx-sysmon-empty .nx-label {
+  line-height: 1.6;
+  color: var(--muted);
+}

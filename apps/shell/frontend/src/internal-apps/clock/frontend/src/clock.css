@@ -1,0 +1,124 @@
+/* Clock widget. Tokens only — reads the shell's semantic colours, so both themes come for free. */
+
+.nexus-clock {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.nexus-clock-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+}
+
+.nexus-clock-time {
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.nexus-clock-period {
+  margin-left: 0.2em;
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.nexus-clock-date {
+  font-size: 13px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* Size presets */
+.nexus-clock--small .nexus-clock-time { font-size: 32px; }
+.nexus-clock--medium .nexus-clock-time { font-size: 44px; }
+.nexus-clock--large .nexus-clock-time { font-size: 22px; }
+.nexus-clock--large .nexus-clock-face { gap: 8px; }
+
+/* Fullscreen: an ambient clock — giant fluid time beside a big analog face. */
+.nexus-clock--full {
+  gap: var(--s-lg);
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.nexus-clock--full .nexus-clock-face {
+  flex-direction: column;
+  gap: var(--s-md);
+  height: 100%;
+  justify-content: center;
+}
+
+.nexus-clock--full .nexus-clock-time {
+  font-size: clamp(96px, 18vmin, 240px);
+  line-height: 1;
+}
+
+.nexus-clock--full .nexus-clock-date {
+  font-size: clamp(16px, 2.6vmin, 28px);
+}
+
+/* Analog face (large and full) */
+.nexus-clock-analog {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 220px;
+}
+
+.nexus-clock--full .nexus-clock-analog {
+  max-width: min(52vmin, 460px);
+  flex: 0 1 auto;
+  align-self: center;
+}
+
+.nexus-clock-dial {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.nexus-clock-tick {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.nexus-clock-tick--major {
+  stroke-width: 2;
+  opacity: 0.9;
+}
+
+.nexus-clock-hand {
+  stroke-linecap: round;
+  stroke: var(--ink);
+}
+
+.nexus-clock-hand--hour { stroke-width: 3.5; }
+.nexus-clock-hand--minute { stroke-width: 2.5; }
+.nexus-clock-hand--second {
+  stroke-width: 1;
+  stroke: var(--accent);
+}
+
+.nexus-clock-pin {
+  fill: var(--accent);
+}

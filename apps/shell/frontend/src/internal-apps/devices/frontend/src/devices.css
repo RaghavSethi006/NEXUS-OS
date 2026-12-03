@@ -1,0 +1,159 @@
+.w-devices {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+  min-height: 0;
+  color: var(--ink);
+}
+
+.w-devices-compact {
+  justify-content: space-between;
+}
+
+.w-devices-count {
+  font: 600 var(--fs-display) var(--mono);
+  color: var(--accent);
+}
+
+.w-devices-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  flex-wrap: wrap;
+}
+
+.w-devices-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+}
+
+.w-devices-scene-row {
+  display: flex;
+  gap: var(--s-xs);
+  flex-wrap: wrap;
+}
+
+.w-devices-error {
+  margin: 0;
+  font: var(--fs-micro) var(--mono);
+  color: var(--ink);
+}
+
+.w-devices-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+}
+
+.w-devices-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-xs) var(--s-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-row);
+  background: var(--bg);
+}
+
+.w-devices-card[data-on] {
+  border-color: var(--accent);
+}
+
+.w-devices-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+}
+
+.w-devices-card-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.w-devices-name {
+  font: 600 var(--fs-body) var(--sans);
+}
+
+.w-devices-sub,
+.w-devices-meta {
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+.w-devices-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+.w-devices-slider input {
+  flex: 1;
+}
+
+.w-devices-val {
+  min-width: 4ch;
+  text-align: right;
+  color: var(--ink);
+}
+
+.w-devices-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-xs);
+}
+
+.w-devices-pair-form {
+  display: flex;
+  gap: var(--s-xs);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.w-devices-pair-form input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.w-devices-pair-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.w-devices-pair-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  font: var(--fs-mono) var(--mono);
+}
+
+.w-devices-pair-code {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.w-devices-pair-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

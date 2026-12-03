@@ -1,0 +1,788 @@
+{
+  "settings": {
+    "model_provider": "gemini",
+    "model_name": "gemini-4-hydrogen",
+    "model_base_url": "https://generativelanguage.googleapis.com",
+    "model_timeout_seconds": 30,
+    "model_api_key": "",
+    "artifact_root": "/app/applet/.nexus-data/artifacts",
+    "approved_roots": [
+      "/app/applet/.nexus-data/artifacts"
+    ],
+    "auto_approve_reversible_write": false,
+    "auto_approve_network_tools": false,
+    "approval_ttl_seconds": 120,
+    "retrieval_mode": "live",
+    "search_provider": "duckduckgo-google",
+    "google_live_enabled": false,
+    "retrieval_api_token": ""
+  },
+  "tools": [
+    {
+      "tool_id": "system_diagnostics",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Return structured local health observations (platform, runtime, storage, engine).",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "read",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "file_search",
+      "version": "1",
+      "capability_group": "desktop.files",
+      "description": "Search approved roots for file-pattern matches and return metadata references.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "read",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": "2026-12-03T23:24:15.225Z"
+    },
+    {
+      "tool_id": "memory_lookup",
+      "version": "1",
+      "capability_group": "knowledge.memory",
+      "description": "Retrieve ranked memory references for a scoped query.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "read",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "memory_save",
+      "version": "1",
+      "capability_group": "knowledge.memory",
+      "description": "Persist a validated memory record reference created by the memory validator.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "document_read",
+      "version": "1",
+      "capability_group": "documents",
+      "description": "Extract text/evidence references from a registered artifact.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "read",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "document_create",
+      "version": "1",
+      "capability_group": "documents",
+      "description": "Create an artifact under an approved destination and return its reference.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": "2026-12-03T23:31:37.786Z"
+    },
+    {
+      "tool_id": "search_web",
+      "version": "1",
+      "capability_group": "network.web",
+      "description": "Search public webpages for source URLs and excerpts.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "network",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "fetch_page",
+      "version": "1",
+      "capability_group": "network.web",
+      "description": "Read bounded text from a public webpage.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "network",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "open_application",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Ask the desktop core to open a resolved application target.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": true,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "close_application",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Close an application on the desktop.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": true,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "fullscreen_application",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Show an application fullscreen.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": true,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "tidy_desktop",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Pack the open widgets on the desktop grid.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": true,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "weather_report",
+      "version": "1",
+      "capability_group": "desktop.info",
+      "description": "Fetch current weather report and daily forecast for a location.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "network",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": "2026-12-03T18:35:26.372Z"
+    },
+    {
+      "tool_id": "reminder_create",
+      "version": "1",
+      "capability_group": "desktop.automations",
+      "description": "Schedule a timed reminder with title, due timestamp, and priority.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "calendar_schedule",
+      "version": "1",
+      "capability_group": "desktop.automations",
+      "description": "Schedule an event on the calendar with start and end times.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "media_control",
+      "version": "1",
+      "capability_group": "desktop.media",
+      "description": "Control desktop ambient media playback (play, pause, next, prev, mute).",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    },
+    {
+      "tool_id": "file_control",
+      "version": "1",
+      "capability_group": "desktop.files",
+      "description": "Read, write, append, or delete workspace files under approved roots.",
+      "risk": "reversible_write",
+      "side_effect": true,
+      "native": false,
+      "availability": "enabled",
+      "scope": "mutate",
+      "base_policy": "approval_required",
+      "policy_locked": true,
+      "require_approval": false,
+      "last_used_at": "2026-12-03T23:31:37.791Z"
+    },
+    {
+      "tool_id": "screen_inspect",
+      "version": "1",
+      "capability_group": "desktop.system",
+      "description": "Inspect open widgets, active workspace page, and focus state on the Nexus grid.",
+      "risk": "read_only",
+      "side_effect": false,
+      "native": false,
+      "availability": "enabled",
+      "scope": "read",
+      "base_policy": "auto_approve",
+      "policy_locked": false,
+      "require_approval": false,
+      "last_used_at": null
+    }
+  ],
+  "workspaces": {
+    "default": {
+      "id": "default",
+      "name": "Default",
+      "layout": {
+        "version": 1,
+        "savedAt": "2026-12-03T23:24:16.946Z",
+        "session": {
+          "pages": {
+            "desktop-1": {
+              "instances": [
+                {
+                  "id": "clock-mx7wbovv1",
+                  "appId": "clock",
+                  "size": "2x2",
+                  "col": 0,
+                  "row": 0,
+                  "mode": "widget"
+                },
+                {
+                  "id": "browser-mx7wbovv2",
+                  "appId": "browser",
+                  "size": "2x2",
+                  "col": 2,
+                  "row": 0,
+                  "mode": "widget"
+                },
+                {
+                  "id": "notes-mx7wbovv3",
+                  "appId": "notes",
+                  "size": "2x1",
+                  "col": 4,
+                  "row": 0,
+                  "mode": "widget"
+                },
+                {
+                  "id": "gallery-mx7wbovv4",
+                  "appId": "gallery",
+                  "size": "1x2",
+                  "col": 4,
+                  "row": 1,
+                  "mode": "widget"
+                },
+                {
+                  "id": "timer-mx7wbovv5",
+                  "appId": "timer",
+                  "size": "1x1",
+                  "col": 5,
+                  "row": 1,
+                  "mode": "widget"
+                },
+                {
+                  "id": "wm-mx7wbovv6",
+                  "appId": "wm",
+                  "size": "2x1",
+                  "col": 0,
+                  "row": 2,
+                  "mode": "widget"
+                },
+                {
+                  "id": "files-mx7wbovv7",
+                  "appId": "files",
+                  "size": "2x1",
+                  "col": 2,
+                  "row": 2,
+                  "mode": "widget"
+                },
+                {
+                  "id": "monitor-mx7wbovv8",
+                  "appId": "monitor",
+                  "size": "1x1",
+                  "col": 5,
+                  "row": 2,
+                  "mode": "widget"
+                },
+                {
+                  "id": "calendar-mx7wbovv9",
+                  "appId": "calendar",
+                  "size": "2x1",
+                  "col": 0,
+                  "row": 3,
+                  "mode": "widget"
+                },
+                {
+                  "id": "settings-mx7wbovv10",
+                  "appId": "settings",
+                  "size": "1x1",
+                  "col": 2,
+                  "row": 3,
+                  "mode": "widget"
+                },
+                {
+                  "id": "terminal-mx7wbovv11",
+                  "appId": "terminal",
+                  "size": "2x1",
+                  "col": 3,
+                  "row": 3,
+                  "mode": "widget"
+                }
+              ],
+              "focusedId": "terminal-mx7wbovv11"
+            }
+          },
+          "activePageId": "desktop-1",
+          "instances": [
+            {
+              "id": "clock-mx7wbovv1",
+              "appId": "clock",
+              "size": "2x2",
+              "col": 0,
+              "row": 0,
+              "mode": "widget"
+            },
+            {
+              "id": "browser-mx7wbovv2",
+              "appId": "browser",
+              "size": "2x2",
+              "col": 2,
+              "row": 0,
+              "mode": "widget"
+            },
+            {
+              "id": "notes-mx7wbovv3",
+              "appId": "notes",
+              "size": "2x1",
+              "col": 4,
+              "row": 0,
+              "mode": "widget"
+            },
+            {
+              "id": "gallery-mx7wbovv4",
+              "appId": "gallery",
+              "size": "1x2",
+              "col": 4,
+              "row": 1,
+              "mode": "widget"
+            },
+            {
+              "id": "timer-mx7wbovv5",
+              "appId": "timer",
+              "size": "1x1",
+              "col": 5,
+              "row": 1,
+              "mode": "widget"
+            },
+            {
+              "id": "wm-mx7wbovv6",
+              "appId": "wm",
+              "size": "2x1",
+              "col": 0,
+              "row": 2,
+              "mode": "widget"
+            },
+            {
+              "id": "files-mx7wbovv7",
+              "appId": "files",
+              "size": "2x1",
+              "col": 2,
+              "row": 2,
+              "mode": "widget"
+            },
+            {
+              "id": "monitor-mx7wbovv8",
+              "appId": "monitor",
+              "size": "1x1",
+              "col": 5,
+              "row": 2,
+              "mode": "widget"
+            },
+            {
+              "id": "calendar-mx7wbovv9",
+              "appId": "calendar",
+              "size": "2x1",
+              "col": 0,
+              "row": 3,
+              "mode": "widget"
+            },
+            {
+              "id": "settings-mx7wbovv10",
+              "appId": "settings",
+              "size": "1x1",
+              "col": 2,
+              "row": 3,
+              "mode": "widget"
+            },
+            {
+              "id": "terminal-mx7wbovv11",
+              "appId": "terminal",
+              "size": "2x1",
+              "col": 3,
+              "row": 3,
+              "mode": "widget"
+            }
+          ],
+          "focusedId": "terminal-mx7wbovv11",
+          "stickyAppIds": []
+        }
+      },
+      "created_at": "2026-12-03T23:24:15.637Z",
+      "updated_at": "2026-12-03T23:24:15.637Z"
+    }
+  },
+  "memories": [
+    {
+      "memory_id": "mem-shell-design",
+      "tier": "M3",
+      "kind": "fact",
+      "title": "Quiet Terminal visual grammar",
+      "content": "Nexus OS uses warm Paper (#F4F1EA) and Ink (#111413) surfaces with JetBrains Mono metrics, Inter reading prose, and a single teal accent.",
+      "user_id": "local",
+      "workspace_id": null,
+      "session_id": null,
+      "provenance_refs": [
+        "doc:apps/shell/frontend/DESIGN.md"
+      ],
+      "confidence": 0.98,
+      "importance": 0.9,
+      "sensitivity": "normal",
+      "pinned": true,
+      "revision": 1,
+      "valid_from": "2026-12-03T18:34:30.706Z",
+      "valid_to": null,
+      "superseded_by": null,
+      "status": "active",
+      "content_hash": "625232c3a2bb9f85b13b82d746807f0c8fd6ec117401aa10759c43e2faacf483",
+      "created_at": "2026-12-03T18:34:30.706Z",
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    },
+    {
+      "memory_id": "mem-grid-shortcuts",
+      "tier": "M4",
+      "kind": "procedure",
+      "title": "Desktop tiling & virtual workspaces",
+      "content": "Use Mod+K for Spotlight, Mod+1..9 to switch workspaces, Mod+Shift+1..9 to move the focused window, Mod+Arrow to navigate tiles, and Mod+Space to float/tile.",
+      "user_id": "local",
+      "workspace_id": null,
+      "session_id": null,
+      "provenance_refs": [
+        "doc:docs/keyboard-bindings.md"
+      ],
+      "confidence": 0.95,
+      "importance": 0.85,
+      "sensitivity": "normal",
+      "pinned": true,
+      "revision": 1,
+      "valid_from": "2026-12-03T18:34:30.706Z",
+      "valid_to": null,
+      "superseded_by": null,
+      "status": "active",
+      "content_hash": "5e49ff09840d74b31e392e1f50012324f34398cd3301da2877d72aef718a609d",
+      "created_at": "2026-12-03T18:34:30.706Z",
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    },
+    {
+      "memory_id": "mem-retrieval-policy",
+      "tier": "M3",
+      "kind": "preference",
+      "title": "Approval-gated network & file writes",
+      "content": "Mutating workspace writes and external actions can prompt for human confirmation through the C5 InterruptPanel before executing.",
+      "user_id": "local",
+      "workspace_id": null,
+      "session_id": null,
+      "provenance_refs": [
+        "system:policy"
+      ],
+      "confidence": 0.92,
+      "importance": 0.8,
+      "sensitivity": "normal",
+      "pinned": false,
+      "revision": 1,
+      "valid_from": "2026-12-03T18:34:30.706Z",
+      "valid_to": null,
+      "superseded_by": null,
+      "status": "active",
+      "content_hash": "793cbf1f4f8ec05256cbc7c05b44dc0e3e8e4ef82f6c6770e1b29e224ef0d043",
+      "created_at": "2026-12-03T18:34:30.706Z",
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "memory_proposals": [
+    {
+      "proposal_id": "prop-focus-mode",
+      "source_request_id": null,
+      "tier": "M3",
+      "kind": "preference",
+      "title": "Prefer compact telemetry cards in main workspace",
+      "content": "User keeps clock, browser, notes, and system diagnostics visible on the primary desktop grid for quick glances.",
+      "operation": "create",
+      "provenance_refs": [
+        "session:initial-layout"
+      ],
+      "confidence": 0.78,
+      "sensitivity": "normal",
+      "status": "pending",
+      "reason": "inferred layout habit awaiting review",
+      "created_at": "2026-12-03T18:34:30.706Z",
+      "reviewed_at": null
+    }
+  ],
+  "identity_fields": [
+    {
+      "field_key": "display_name",
+      "value": "Nexus Operator",
+      "origin": "user_explicit",
+      "confidence": 1,
+      "sensitivity": "normal",
+      "evidence_refs": [
+        "settings:local"
+      ],
+      "approved_at": "2026-12-03T18:34:30.706Z",
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    },
+    {
+      "field_key": "default_location",
+      "value": "San Francisco",
+      "origin": "user_explicit",
+      "confidence": 0.95,
+      "sensitivity": "normal",
+      "evidence_refs": [
+        "weather:default"
+      ],
+      "approved_at": "2026-12-03T18:34:30.706Z",
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    },
+    {
+      "field_key": "timezone",
+      "value": "UTC",
+      "origin": "inferred",
+      "confidence": 0.9,
+      "sensitivity": "normal",
+      "evidence_refs": [
+        "runtime:intl"
+      ],
+      "approved_at": null,
+      "updated_at": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "memory_events": [
+    {
+      "event_id": "mev-boot",
+      "action": "index",
+      "target_id": "memory_index",
+      "detail": "Initialized canonical memory store (3 seeded records, 1 pending proposal)",
+      "ts": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "index_mode": "fts",
+  "last_index_rebuild_at": "2026-12-03T18:34:30.706Z",
+  "reminders": [
+    {
+      "id": "rem-review-memory",
+      "title": "Review pending memory proposals",
+      "due_at": "2026-12-03T17:00",
+      "priority": "normal",
+      "completed": false,
+      "notes": "Open the Memory widget [m] to approve or reject inferred habits.",
+      "created_at": "2026-12-03T18:34:30.706Z"
+    },
+    {
+      "id": "rem-explore-workspaces",
+      "title": "Organize apps across virtual desktops",
+      "due_at": "2026-12-03T18:30",
+      "priority": "low",
+      "completed": false,
+      "notes": "Try Mod+2 or Mod+Shift+Right to tile workspaces.",
+      "created_at": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "calendar_events": [
+    {
+      "id": "evt-daily-brief",
+      "title": "Daily Briefing & Workspace Check-in",
+      "date": "2026-12-03",
+      "start_time": "09:30",
+      "end_time": "10:00",
+      "location": "Nexus Desk",
+      "description": "Review schedule, weather briefing, and active agent runs.",
+      "created_at": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-26037eed",
+      "title": "Reminder due: Organize apps across virtual desktops",
+      "body": "Try Mod+2 or Mod+Shift+Right to tile workspaces.",
+      "source": "proactive",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-03T23:31:37.729Z"
+    },
+    {
+      "id": "notif-a978e630",
+      "title": "Reminder due: Review pending memory proposals",
+      "body": "Open the Memory widget [m] to approve or reject inferred habits.",
+      "source": "proactive",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-03T23:31:37.728Z"
+    },
+    {
+      "id": "notif-32526b27",
+      "title": "Verification ping",
+      "body": "Live server check",
+      "source": "system",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-03T18:35:28.710Z"
+    },
+    {
+      "id": "notif-engine-online",
+      "title": "Nexus Engine Live",
+      "body": "Connected to local engine server with Gemini reasoning and live retrieval.",
+      "source": "system",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-03T18:34:30.706Z"
+    }
+  ],
+  "proactive": {
+    "enabled": true,
+    "interval_seconds": 60,
+    "last_run_at": "2026-12-03T23:31:37.728Z",
+    "last_summary": "Raised 2 proactive alert(s) (2 due reminders, 1 pending proposals)."
+  },
+  "devices": [
+    {
+      "id": "dev-desk-lamp",
+      "name": "Studio Desk Lamp",
+      "kind": "light",
+      "room": "Workspace",
+      "power": true,
+      "level": 85,
+      "status_label": "Warm white · 85%",
+      "updated_at": "2026-12-03T23:31:37.736Z"
+    },
+    {
+      "id": "dev-thermostat",
+      "name": "Office Thermostat",
+      "kind": "thermostat",
+      "room": "Workspace",
+      "power": true,
+      "level": 20,
+      "status_label": "20°C · Active",
+      "updated_at": "2026-12-03T23:31:37.736Z"
+    },
+    {
+      "id": "dev-monitor-plug",
+      "name": "Dock Power Strip",
+      "kind": "plug",
+      "room": "Bench",
+      "power": true,
+      "status_label": "Online · 42W",
+      "updated_at": "2026-12-03T23:31:37.736Z"
+    },
+    {
+      "id": "dev-companion-phone",
+      "name": "Nexus Connect Mobile",
+      "kind": "companion",
+      "room": "Bridge",
+      "power": false,
+      "status_label": "Awaiting QR / PIN pair",
+      "updated_at": "2026-12-03T23:31:32.248Z"
+    }
+  ],
+  "pairings": [
+    {
+      "code": "372-929",
+      "device_name": "Test Phone",
+      "platform": "android",
+      "status": "pending",
+      "created_at": "2026-12-03T23:31:37.757Z",
+      "expires_at": "2026-12-03T23:41:37.757Z"
+    }
+  ],
+  "mail": [
+    {
+      "id": "mail-welcome",
+      "folder": "inbox",
+      "from": "nexus-runtime@local.workspace",
+      "to": "operator@local.workspace",
+      "subject": "Workspace Digest & Quick Reference",
+      "body": "Welcome to your local Nexus OS workspace mailbox.\n\n- Press Mod+K or / to summon Spotlight.\n- Press Mod+\\ to drop the Scratchpad quick console.\n- Use Documents [d] to draft reports, sheets, or slides and export real PDF, DOCX, XLSX, or PPTX files.",
+      "read": false,
+      "created_at": "2026-12-03T23:31:32.248Z"
+    },
+    {
+      "id": "mail-proactive-brief",
+      "folder": "inbox",
+      "from": "proactive-engine@local.workspace",
+      "to": "operator@local.workspace",
+      "subject": "Daily Briefing: 1 scheduled event & 2 open reminders",
+      "body": "Today includes \"Daily Briefing & Workspace Check-in\" (09:30–10:00) and 1 pending memory proposal awaiting review in Memory [m].",
+      "read": false,
+      "created_at": "2026-12-03T23:31:32.248Z"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+.w-globe {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  min-height: 0;
+  color: var(--ink);
+}
+
+.w-globe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-xs);
+  flex-wrap: wrap;
+}
+
+.w-globe-controls {
+  display: flex;
+  gap: var(--s-xs);
+}
+
+.w-globe-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.w-globe-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.w-globe-canvas:active {
+  cursor: grabbing;
+}
+
+.w-globe-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  padding-top: var(--s-xs);
+  border-top: 1px solid var(--line);
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+.w-globe-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-sm);
+}
+
+.w-globe-wx {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+}
+
+.w-globe-wx-text {
+  color: var(--ink);
+}

@@ -1,0 +1,78 @@
+/* Terminal: a controlled diagnostic console. The block fills its card and
+   scrolls once a live feed grows it. */
+
+.w-term {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  cursor: text;
+}
+
+.w-term-out {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.w-term-key {
+  color: var(--muted);
+}
+
+.w-term-cmd {
+  color: var(--accent);
+}
+
+.w-term-reply {
+  color: var(--ink);
+}
+
+.w-term-err {
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.w-term-input-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+  padding-top: var(--s-xs);
+  border-top: 1px dashed var(--line);
+  font: var(--fs-mono) var(--mono);
+}
+
+.w-term-prompt {
+  color: var(--accent);
+  flex: none;
+}
+
+.w-term-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--fs-mono) var(--mono);
+}
+
+.w-term-input:focus {
+  outline: none;
+}
+
+.w-term-input::placeholder {
+  color: var(--muted);
+}
+
+.w-term[data-view='full'] .w-term-out,
+.w-term[data-view='full'] .w-term-input-row,
+.w-term[data-view='full'] .w-term-input {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}

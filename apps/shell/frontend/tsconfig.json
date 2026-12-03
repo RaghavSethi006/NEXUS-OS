@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@nexus/ipc": ["../../../modules/ipc/contract.ts"],
+      "@hooks/*": ["src/hooks/*"],
+      "@internal-apps/*": ["src/internal-apps/*"],
+      "@types/*": ["src/types/*"],
+      "@vision/*": ["src/vision/*"]
+    }
+  },
+  "include": ["src"]
+}

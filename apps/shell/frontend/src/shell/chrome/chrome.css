@@ -1,0 +1,1304 @@
+/* Floating chrome: menu bar, dock, fullscreen host, Spotlight, avatar and bubble.
+   Only these are glass (.nx-glass in ui/components/components.css); widgets stay
+   paper. Glass never nests: a popover inside glass uses a solid surface instead
+   (backdrop blur can't see past its glass parent). */
+
+/* Quiet hover tint shared by chrome buttons. */
+.nx-desktop {
+  --hover: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.nx-menubar kbd,
+.nx-dock kbd,
+.nx-spotlight kbd,
+.nx-fullscreen-back kbd {
+  min-width: 16px;
+  margin-right: 2px;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+/* --- Menu bar --- */
+
+.nx-menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-menubar);
+  height: var(--menubar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px 0 16px;
+  border-width: 0 0 1px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 1px 2px var(--shadow);
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+.nx-menubar-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nx-wordmark {
+  margin-right: 12px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.nx-menubar-status {
+  color: var(--muted);
+  transition: color 200ms var(--ease);
+}
+
+/* The accent marks the agent at work, nothing else. */
+.nx-menubar-status:is([data-status='thinking'], [data-status='speaking'], [data-status='listening']) {
+  color: var(--accent);
+}
+
+.nx-menubar-item {
+  padding: 0 8px;
+}
+
+.nx-menubar-clock {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-menubar-btn {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nx-menubar-btn:hover,
+.nx-menubar-btn[aria-expanded='true'] {
+  background: var(--hover);
+}
+
+/* --- Mic (voice input, #35) --- */
+
+.nx-mic-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-mic {
+  gap: 6px;
+}
+
+.nx-mic-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.nx-mic[data-phase='listening'] {
+  background: var(--accent-soft);
+}
+
+.nx-mic[data-phase='listening'] .nx-mic-dot {
+  background: var(--accent);
+  animation: nx-mic-pulse 1.2s ease-in-out infinite;
+}
+
+.nx-mic[data-error] {
+  color: var(--warn);
+}
+
+.nx-mic[data-error] .nx-mic-dot {
+  background: var(--warn);
+}
+
+.nx-mic:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* The words so far, while listening. */
+.nx-mic-interim {
+  max-width: 28ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+@keyframes nx-mic-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-mic[data-phase='listening'] .nx-mic-dot {
+    animation: none;
+  }
+}
+
+.nx-desktop[data-reduced] .nx-mic[data-phase='listening'] .nx-mic-dot {
+  animation: none;
+}
+
+/* Small windows: the status words go first, the controls stay. */
+@media (max-width: 760px) {
+  .nx-menubar-item:not(.nx-menubar-clock) {
+    display: none;
+  }
+}
+
+/* --- Avatar position picker --- */
+
+.nx-picker-wrap {
+  position: relative;
+}
+
+.nx-picker {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 172px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px var(--shadow),
+    0 16px 40px var(--shadow-float);
+  animation: nx-pop 160ms var(--ease);
+  transform-origin: top right;
+}
+
+@keyframes nx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.nx-picker-title,
+.nx-picker-foot {
+  margin: 0;
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+.nx-picker-foot {
+  color: var(--ink);
+  text-align: center;
+}
+
+.nx-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.nx-picker-cell,
+.nx-picker-gap {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font: 12px var(--mono);
+}
+
+.nx-picker-cell {
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nx-picker-cell:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.nx-picker-cell[aria-checked='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.nx-picker-gap {
+  color: var(--line);
+}
+
+/* --- Dock: shows only when needed --- */
+
+.nx-dock-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-dock);
+  height: 8px;
+}
+
+.nx-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: var(--z-dock);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  opacity: 0;
+  /* Leaves the way it came: straight down past the edge. */
+  transform: translate(-50%, calc(100% + 24px));
+  transition:
+    transform 360ms var(--ease),
+    opacity 200ms ease,
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+.nx-dock:not([data-visible]) {
+  pointer-events: none;
+}
+
+.nx-dock[data-visible] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.nx-dock-chip {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font: 12px var(--mono);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nx-dock-chip:hover {
+  background: var(--hover);
+}
+
+.nx-dock-glyph {
+  color: var(--muted);
+}
+
+.nx-dock-chip:focus-visible .nx-dock-glyph {
+  color: var(--accent);
+}
+
+.nx-dock-apps {
+  gap: 2px;
+  color: var(--muted);
+}
+
+.nx-dock-rule {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+/* Solid, not glass: it sits inside the dock's own glass. */
+.nx-dock-hint {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 11px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nx-dock:not(:focus-within) .nx-dock-hint {
+  display: none;
+}
+
+/* --- Fullscreen --- */
+
+.nx-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fullscreen);
+  pointer-events: none;
+}
+
+.nx-fullscreen-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+.nx-fullscreen[data-open] .nx-fullscreen-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nx-fullscreen-panel {
+  /* Edge-to-edge focused canvas with subtle breathing room around the avatar. */
+  --fs-clear: 88px;
+  position: fixed;
+  inset: calc(var(--chrome-top) + 8px) 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+  transition: inset 360ms var(--ease);
+}
+
+/* Step aside slightly only on the edge where the avatar rests so neither covers the other. */
+.nx-desktop:is([data-avatar='top-left'], [data-avatar='bottom-left']) .nx-fullscreen-panel {
+  left: var(--fs-clear);
+}
+
+.nx-desktop:is([data-avatar='top-right'], [data-avatar='bottom-right']) .nx-fullscreen-panel {
+  right: var(--fs-clear);
+}
+
+.nx-desktop[data-avatar='top-center'] .nx-fullscreen-panel {
+  top: calc(var(--chrome-top) + 84px);
+}
+
+.nx-desktop[data-avatar='bottom-center'] .nx-fullscreen-panel {
+  bottom: calc(var(--chrome-bottom) + 72px);
+}
+
+.nx-fullscreen-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 2px 10px var(--shadow);
+}
+
+.nx-fullscreen-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 var(--fs-label)/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.nx-fullscreen-glyph {
+  color: var(--accent);
+}
+
+.nx-fullscreen-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-fullscreen-slot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.nx-fullscreen-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.nx-fullscreen-min {
+  color: var(--muted);
+}
+
+/* --- Spotlight --- */
+
+.nx-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-spotlight);
+}
+
+/* While it shrinks away, clicks go straight through to whatever is behind. */
+.nx-spotlight:not([data-open]) {
+  pointer-events: none;
+}
+
+.nx-spotlight-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.nx-spotlight-sheet {
+  position: fixed;
+  top: calc(var(--chrome-top) + 9vh);
+  left: 0;
+  right: 0;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--chrome-top) - 18vh);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  will-change: transform, opacity;
+}
+
+.nx-spotlight-body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nx-spotlight-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-spotlight-mark {
+  font: 16px var(--mono);
+  color: var(--accent);
+}
+
+.nx-spotlight-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font: 16px/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.nx-spotlight-field input:focus {
+  outline: none;
+}
+
+.nx-spotlight-field input::placeholder {
+  color: var(--muted);
+}
+
+.nx-spotlight-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.nx-spotlight-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-spotlight-section {
+  margin: 10px 12px 4px;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.nx-spotlight-row {
+  min-height: 38px;
+  display: grid;
+  grid-template-columns: 4ch 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nx-spotlight-row[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+
+.nx-spotlight-glyph,
+.nx-spotlight-meta {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+
+.nx-spotlight-row[aria-selected='true'] .nx-spotlight-glyph {
+  color: var(--accent);
+}
+
+.nx-spotlight-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-spotlight-query {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.nx-spotlight-empty {
+  padding: 16px 12px;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+
+.nx-spotlight-actions,
+.nx-spotlight-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.nx-spotlight-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.nx-spotlight-sizes,
+.nx-spotlight-moves {
+  display: flex;
+  gap: 4px;
+}
+
+.nx-spotlight-foot {
+  gap: 16px;
+  margin: 0;
+  padding: 10px 18px;
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+/* --- Agent avatar: the orb --- */
+
+/* The 72px hit area. The orb canvas overflows it (see .nx-orb) so the avatar can
+   breathe past the button without stealing clicks. */
+.nx-agent {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-agent);
+  width: 72px;
+  height: 72px;
+  will-change: transform;
+}
+
+.nx-avatar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+  transition: transform 100ms ease-out;
+}
+
+/* Hover and keyboard focus: a soft halo around the orb, nothing harder. */
+.nx-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+.nx-avatar:hover::before,
+.nx-avatar:focus-visible::before {
+  opacity: 1;
+}
+
+.nx-agent:is([data-status='thinking'], [data-status='speaking'], [data-status='listening']) .nx-avatar::before {
+  opacity: 1;
+}
+
+.nx-avatar:focus-visible {
+  outline: none;
+}
+
+.nx-avatar:active {
+  transform: scale(0.97);
+}
+
+.nx-agent[data-dragging] .nx-avatar {
+  cursor: grabbing;
+  transform: scale(1.04);
+}
+
+.nx-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 176px;
+  height: 176px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* Dormant: the engine leaves a static pilot-light ember; CSS breathes it slowly. */
+.nx-orb[data-dormant] {
+  animation: nx-ember 5.6s ease-in-out infinite;
+}
+
+@keyframes nx-ember {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.nx-desktop[data-reduced] .nx-orb[data-dormant] {
+  animation: none;
+}
+
+.nx-bubble {
+  position: absolute;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font: 13px/1.45 var(--sans);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: var(--ox, center) var(--oy, top);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms var(--ease);
+}
+
+.nx-bubble[data-visible] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.nx-bubble[data-error] {
+  border-color: var(--ink);
+}
+
+/* Sit on the side that faces the middle of the screen. */
+.nx-agent[data-v='above'] .nx-bubble {
+  bottom: calc(100% + 10px);
+  --oy: bottom;
+}
+
+.nx-agent[data-v='below'] .nx-bubble {
+  top: calc(100% + 10px);
+}
+
+.nx-agent[data-h='start'] .nx-bubble {
+  left: 0;
+  --ox: left;
+}
+
+.nx-agent[data-h='end'] .nx-bubble {
+  right: 0;
+  --ox: right;
+}
+
+.nx-agent[data-h='mid'] .nx-bubble {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.nx-interrupt-popover {
+  position: absolute;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(340px, calc(100vw - 32px));
+  z-index: var(--z-agent);
+}
+
+.nx-agent[data-v='above'] .nx-interrupt-popover {
+  bottom: calc(100% + 12px);
+}
+
+.nx-agent[data-v='below'] .nx-interrupt-popover {
+  top: calc(100% + 12px);
+}
+
+.nx-agent[data-h='start'] .nx-interrupt-popover {
+  left: 0;
+}
+
+.nx-agent[data-h='end'] .nx-interrupt-popover {
+  right: 0;
+}
+
+.nx-agent[data-h='mid'] .nx-interrupt-popover {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.nx-clarify-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.nx-clarify-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Virtual desktop pager & activity overview --- */
+
+.nx-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.nx-pager-tab,
+.nx-pager-ctl {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--muted);
+  font: 11px var(--mono);
+  cursor: pointer;
+}
+
+.nx-pager-tab:hover,
+.nx-pager-ctl:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.nx-pager-tab[data-active],
+.nx-pager-ctl[data-active] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+
+.nx-pager-index {
+  opacity: 0.7;
+}
+
+.nx-pager-name {
+  max-width: 10ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .nx-pager-name {
+    display: none;
+  }
+}
+
+.nx-overview-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-spotlight);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.nx-overview-panel {
+  width: min(920px, 100%);
+  max-height: min(82vh, 680px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
+  box-shadow: 0 24px 60px var(--shadow-float);
+}
+
+.nx-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nx-overview-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.nx-overview-title {
+  font: 600 var(--fs-body) var(--sans);
+  color: var(--ink);
+}
+
+.nx-overview-sub {
+  font: var(--fs-label) var(--mono);
+  color: var(--muted);
+}
+
+.nx-overview-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nx-overview-status {
+  margin: 0;
+  font: var(--fs-label) var(--mono);
+  color: var(--accent);
+}
+
+.nx-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.nx-overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.nx-overview-card[data-active] {
+  border-color: var(--accent);
+}
+
+.nx-overview-card[data-target] {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.nx-overview-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-overview-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 var(--fs-frame) var(--mono);
+  cursor: pointer;
+}
+
+.nx-overview-name:hover {
+  color: var(--accent);
+}
+
+.nx-overview-num {
+  color: var(--muted);
+}
+
+.nx-overview-here {
+  font: var(--fs-micro) var(--mono);
+  color: var(--accent);
+}
+
+.nx-overview-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nx-overview-mini {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-key);
+  background: transparent;
+  color: var(--muted);
+  font: var(--fs-micro) var(--mono);
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.nx-overview-mini:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.nx-overview-apps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nx-overview-app {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nx-overview-app-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--fs-mono) var(--mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nx-overview-app-btn:hover {
+  border-color: var(--accent);
+}
+
+.nx-overview-glyph {
+  color: var(--accent);
+}
+
+.nx-overview-meta {
+  margin-left: auto;
+  font-size: var(--fs-micro);
+  color: var(--muted);
+}
+
+.nx-overview-empty,
+.nx-overview-drop {
+  padding: 18px 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--muted);
+  font: var(--fs-label) var(--mono);
+  cursor: pointer;
+}
+
+.nx-overview-drop {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-dock,
+  .nx-bubble,
+  .nx-avatar,
+  .nx-fullscreen-scrim {
+    transition-property: opacity, background-color, border-color;
+  }
+
+  .nx-dock {
+    transform: translate(-50%, 0);
+  }
+
+  .nx-bubble {
+    transform: none;
+  }
+
+  .nx-picker {
+    animation: none;
+  }
+
+  .nx-fullscreen-panel {
+    transition: none;
+  }
+}
+
+/* --- Quick settings popover --- */
+
+.nx-qs-wrap {
+  position: relative;
+}
+
+.nx-qs {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px var(--shadow),
+    0 16px 40px var(--shadow-float);
+  animation: nx-pop 160ms var(--ease);
+  transform-origin: top right;
+  z-index: var(--z-spotlight);
+}
+
+.nx-qs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+
+.nx-qs-vol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+.nx-qs-vol-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+}
+
+.nx-qs-vol input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.nx-qs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* --- Quake-style Scratchpad console --- */
+
+.nx-scratchpad-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-spotlight);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: calc(var(--chrome-top) + 6px);
+}
+
+.nx-scratchpad-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.nx-scratchpad {
+  position: relative;
+  width: min(680px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sheet);
+  box-shadow: 0 24px 60px var(--shadow-float);
+}
+
+.nx-scratchpad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-scratchpad-title {
+  font: 600 var(--fs-label) var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.nx-scratchpad-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.nx-scratchpad-note {
+  width: 100%;
+  min-height: 140px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-row);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--fs-mono)/1.5 var(--mono);
+  resize: vertical;
+}
+
+.nx-scratchpad-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-row);
+  background: var(--surface);
+}
+
+.nx-scratchpad-prompt {
+  font: 600 var(--fs-mono) var(--mono);
+  color: var(--accent);
+}
+
+.nx-scratchpad-cmd input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--fs-mono) var(--mono);
+}
+
+.nx-scratchpad-cmd input:focus {
+  outline: none;
+}
+
+.nx-scratchpad-hist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+/* --- Lock screen --- */
+
+.nx-lockscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.nx-lockscreen-card {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: var(--radius-sheet);
+  text-align: center;
+  box-shadow: 0 24px 60px var(--shadow-float);
+}
+
+.nx-lockscreen-kicker {
+  font: var(--fs-label) var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.nx-lockscreen-time {
+  font: 600 48px/1 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-lockscreen-date {
+  font: var(--fs-body) var(--sans);
+  color: var(--muted);
+}
+
+.nx-lockscreen-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.nx-lockscreen-err {
+  margin: 0;
+  font: var(--fs-mono) var(--mono);
+  color: var(--ink);
+}

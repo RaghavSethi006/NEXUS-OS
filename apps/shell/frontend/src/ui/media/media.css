@@ -1,0 +1,370 @@
+/* L4B media surfaces. Media lives in a paper box; contain letterboxes on --surface
+   with the dot texture, cover crops. Captions wrap; attribution is mandatory. */
+
+.nx-media {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+  min-height: 0;
+}
+
+.nx-media-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* The letterbox carries the dot texture, so empty area is never dead flat. */
+.nx-media[data-fit='contain'] .nx-media-box {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 12px 12px;
+  background-position: center;
+}
+
+.nx-media[data-fit='cover'] .nx-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-media[data-fit='contain'] .nx-media-img {
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+.nx-media-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-sm);
+  color: var(--muted);
+}
+
+.nx-media-skeleton {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(120deg, transparent 30%, var(--accent-soft) 50%, transparent 70%) var(--bg);
+  background-size: 200% 100%;
+  border-radius: var(--radius-chip);
+  animation: nx-media-pulse 1.2s ease infinite;
+}
+
+@keyframes nx-media-pulse {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-media-skeleton {
+    animation: none;
+    background: var(--bg);
+  }
+}
+
+.nx-media-error {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-xs);
+}
+
+.nx-media-error-mark {
+  font: 600 var(--fs-mono) var(--mono);
+}
+
+.nx-media-caption {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-sm);
+}
+
+.nx-media-caption-text {
+  font: 400 var(--fs-bubble)/1.45 var(--sans);
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.nx-source {
+  flex: none;
+  font: var(--fs-label) var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- ArticleReader ---
+   Reading type: Bubble scale (13/1.55) in a widget, Text scale (14/1.65) once the
+   box is wide enough to read like a page. One ~65ch measure, centred. The scroller
+   is the containing block so block offsets are measured from it (scroll memory). */
+
+.nx-article {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  color: var(--ink);
+  border-radius: var(--radius-key);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.nx-article:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* One measure for every block: ~65 characters of body text. In rem, not ch, so
+   the mono header and the sans body share the same edges. */
+.nx-article > * {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+/* Children set only block margins, so the measure stays centred. */
+
+.nx-article-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+  padding-bottom: var(--s-sm);
+}
+
+.nx-article-title {
+  margin: 0;
+  font: 600 15px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.nx-article-h {
+  margin-block: var(--s-md) var(--s-xs);
+  font: 600 var(--fs-bubble)/1.35 var(--sans);
+  text-wrap: balance;
+}
+
+/* The smallest heading reads as a label, not a smaller title. */
+.nx-article-h3 {
+  font: var(--fs-label)/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.nx-article-p,
+.nx-article-ul {
+  margin-block: 0 var(--s-sm);
+  font: 400 var(--fs-bubble)/1.55 var(--sans);
+  text-wrap: pretty;
+}
+
+.nx-article-ul {
+  padding-left: 1.25em;
+}
+
+.nx-article-ul li + li {
+  margin-top: 2px;
+}
+
+.nx-article-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-xs) var(--s-md);
+  margin-block: var(--s-sm) 0;
+  padding: var(--s-sm) 0 var(--s-xs);
+  border-top: 1px solid var(--line);
+}
+
+.nx-article-empty {
+  padding: var(--s-lg) 0;
+}
+
+@container (min-width: 480px) {
+  .nx-article-title {
+    font-size: 20px;
+  }
+
+  .nx-article-h {
+    font-size: var(--fs-body);
+    margin-top: var(--s-lg);
+  }
+
+  .nx-article-h3 {
+    font-size: var(--fs-label);
+  }
+
+  .nx-article-p,
+  .nx-article-ul {
+    font-size: var(--fs-body);
+    line-height: 1.65;
+    margin-bottom: var(--s-md);
+  }
+}
+
+/* --- VideoPlayer ---
+   The picture letterboxes in the media box; controls are mono chips, the ASCII
+   meter for seek and volume, and a tabular timecode (ink now, pencil total).
+   min: play + time under the picture (1x1). bar: controls beside the picture,
+   one per row (2x1). full: every control under the picture. */
+
+.nx-video {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+
+.nx-video-surface {
+  flex: 1;
+  height: auto;
+  min-width: 0;
+}
+
+.nx-video-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+}
+
+.nx-video-embed-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.nx-video-embed {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.nx-video-embed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+.nx-video-embed-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.nx-video-controls {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+}
+
+.nx-video-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  min-width: 0;
+}
+
+.nx-video-btn {
+  min-height: 26px;
+  min-width: 30px;
+  padding: 2px 6px;
+  font-size: var(--fs-mono);
+  letter-spacing: -0.04em;
+  flex: none;
+}
+
+.nx-video-seek {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nx-video-time {
+  flex: none;
+  margin-left: auto;
+  font: var(--fs-label)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.nx-video-dur {
+  color: var(--muted);
+}
+
+.nx-video-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-xs);
+  flex: none;
+}
+
+/* Attribution yields width before the controls do. */
+.nx-video-source {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.nx-video[data-density='bar'] {
+  flex-direction: row;
+  gap: var(--s-md);
+}
+
+.nx-video[data-density='bar'] .nx-video-surface {
+  flex: 1 1 50%;
+}
+
+.nx-video[data-density='bar'] .nx-video-controls {
+  flex: 1 1 50%;
+  justify-content: center;
+}
+
+.nx-video[data-density='bar'] .nx-video-seek {
+  flex: none;
+  width: 100%;
+}
+
+.nx-video[data-density='min'] {
+  gap: var(--s-xs);
+}

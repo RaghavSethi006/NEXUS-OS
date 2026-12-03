@@ -1,0 +1,267 @@
+/* Calendar widget. Tokens only — content styles, the frame is the shell's. */
+
+.w-cal {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+  color: var(--ink);
+  min-height: 0;
+}
+
+.w-cal[data-view='day'] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.w-cal-wday {
+  font: var(--fs-label) var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.w-cal-big {
+  font: 400 44px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.w-cal-sub {
+  font: var(--fs-mono) var(--mono);
+  color: var(--muted);
+}
+
+.w-cal-head {
+  font: var(--fs-label) var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+
+.w-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+}
+
+.w-cal-step {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-key);
+  background: transparent;
+  color: var(--muted);
+  font: 12px/1 var(--mono);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.w-cal-step:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.w-cal-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  align-content: start;
+}
+
+/* Mini (2x1): the weekday header plus six week rows share the space that
+   remains exactly, so even a six-week month can't spill past the card. */
+.w-cal[data-view='mini'] .w-cal-grid {
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  align-content: stretch;
+}
+
+.w-cal[data-view='mini'] .w-cal-d {
+  min-height: 0;
+}
+
+.w-cal-w {
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+.w-cal-d {
+  display: grid;
+  place-items: center;
+  min-height: 20px;
+  border-radius: var(--radius-key);
+  font: var(--fs-micro) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.w-cal[data-view='month'] .w-cal-d {
+  min-height: 26px;
+  font: var(--fs-mono) var(--mono);
+}
+
+/* Fullscreen: the month grid fills the stage, cells grow with it. */
+.w-cal[data-view='full'] .w-cal-grid {
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  align-content: stretch;
+  gap: var(--s-xs);
+}
+
+.w-cal[data-view='full'] .w-cal-d {
+  font: var(--fs-body) var(--mono);
+  min-height: 0;
+}
+
+.w-cal[data-view='full'] .w-cal-w {
+  font: var(--fs-micro) var(--mono);
+}
+
+.w-cal[data-view='full'] .w-cal-nav .w-cal-head {
+  font-size: var(--fs-body);
+}
+
+/* The mini view's way back from a paged month. */
+.w-cal-today {
+  margin-left: var(--s-sm);
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: var(--fs-micro) var(--mono);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.w-cal-today:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.w-cal-d[data-today] {
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.w-cal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+
+.w-cal[data-view='full'] .w-cal-body {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--s-md);
+}
+
+.w-cal-day-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.w-cal-day-btn:hover {
+  border-color: var(--line);
+}
+
+.w-cal-day-btn[data-selected]:not([data-today]) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.w-cal-day-btn[data-has] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.w-cal-agenda {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+.w-cal[data-view='full'] .w-cal-agenda {
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  padding-top: 0;
+  padding-left: var(--s-md);
+  max-height: none;
+}
+
+.w-cal-agenda-head {
+  font: 600 var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
+
+.w-cal-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.w-cal-input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font: var(--fs-micro) var(--mono);
+}
+
+.w-cal-kind,
+.w-cal-add-btn,
+.w-cal-tag,
+.w-cal-del {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-key);
+  background: var(--surface);
+  color: var(--muted);
+  font: var(--fs-micro) var(--mono);
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.w-cal-agenda-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.w-cal-agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--fs-label) var(--sans);
+}
+
+.w-cal-agenda-item[data-done] > span:nth-child(2) {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.w-cal-del {
+  margin-left: auto;
+}
+
+.w-cal-agenda-empty {
+  font: var(--fs-micro) var(--mono);
+  color: var(--muted);
+}
