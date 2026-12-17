@@ -83,3 +83,15 @@
 .bw-reader-body { flex: 1; min-height: 0; overflow: auto; overflow-wrap: anywhere; }
 .bw-reader-body > .chip { margin-bottom: var(--s-sm); }
 .bw-original { display: block; padding: var(--s-xs) var(--s-sm); color: var(--accent); font: var(--fs-label) var(--mono); }
+.bw-confirm {
+  margin: var(--s-xs) var(--s-sm);
+  padding: var(--s-xs) var(--s-sm);
+  border: 1px solid var(--accent);
+  background: var(--paper-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+}
+.bw-confirm-msg { margin: 0; font: var(--fs-mono)/1.4 var(--mono); }
+.bw-confirm-actions { display: flex; gap: var(--s-xs); flex-shrink: 0; }

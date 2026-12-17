@@ -76,4 +76,30 @@ describe('fixtureSource', () => {
   it('selects the fixture source outside Tauri', () => {
     expect(defaultFileSource().kind).toBe('fixture')
   })
+
+  it('resolves raw asset URLs and renames files against serverFileSource', async () => {
+    const { serverFileSource } = await import('./source')
+    const calls: Array<{ url: string; method: string; body: unknown }> = []
+    const fetchMock = async (input: string | URL | Request, init?: RequestInit) => {
+      calls.push({
+        url: String(input),
+        method: init?.method ?? 'GET',
+        body: init?.body ? JSON.parse(String(init.body)) : null,
+      })
+      return new Response(JSON.stringify({ ok: true, from: 'notes/a.md', to: 'notes/b.md' }), { status: 200 })
+    }
+    const origFetch = globalThis.fetch
+    globalThis.fetch = fetchMock as typeof fetch
+    try {
+      const src = serverFileSource()
+      expect(src.assetUrl('server://media/diagram.png')).toMatch(/\/api\/v1\/files\/raw\?path=media%2Fdiagram\.png$/)
+      await src.rename?.('server://notes/a.md', 'server://notes/b.md')
+      expect(calls).toHaveLength(1)
+      expect(calls[0].url).toMatch(/\/api\/v1\/files\/rename$/)
+      expect(calls[0].method).toBe('PATCH')
+      expect(calls[0].body).toEqual({ from: 'notes/a.md', to: 'notes/b.md' })
+    } finally {
+      globalThis.fetch = origFetch
+    }
+  })
 })

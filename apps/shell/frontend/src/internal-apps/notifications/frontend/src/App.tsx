@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, useDesktopCommands } from '@/ui'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { emitDataChanged, subscribeDataChanged } from '@/shell/events/bus'
 import { sizeDims } from '@/wm/layout'
 import type { AppProps } from '@/apps/types'
 import './notifications.css'
@@ -40,7 +41,11 @@ export function NotificationsApp({ size, mode }: AppProps) {
   useEffect(() => {
     void load()
     const timer = window.setInterval(() => void load(), 8000)
-    return () => window.clearInterval(timer)
+    const unsub = subscribeDataChanged('notifications', () => void load())
+    return () => {
+      window.clearInterval(timer)
+      unsub()
+    }
   }, [load])
 
   const unread = items.filter((i) => !i.read).length
@@ -54,6 +59,7 @@ export function NotificationsApp({ size, mode }: AppProps) {
         body: JSON.stringify({ read: !item.read }),
       })
       await load()
+      emitDataChanged('notifications')
     } catch {
       /* ignore */
     }
@@ -63,6 +69,7 @@ export function NotificationsApp({ size, mode }: AppProps) {
     try {
       await fetch(`${baseUrl}/api/v1/notifications/read-all`, { method: 'POST' })
       await load()
+      emitDataChanged('notifications')
     } catch {
       /* ignore */
     }
@@ -72,6 +79,7 @@ export function NotificationsApp({ size, mode }: AppProps) {
     try {
       await fetch(`${baseUrl}/api/v1/notifications`, { method: 'DELETE' })
       await load()
+      emitDataChanged('notifications')
     } catch {
       /* ignore */
     }

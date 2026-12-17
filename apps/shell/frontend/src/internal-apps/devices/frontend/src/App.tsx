@@ -3,6 +3,7 @@ import { Badge, Button, EmptyState, Input, Label, Select, type SelectOption } fr
 import type { AppProps } from '@/apps/types'
 import { sizeDims } from '@/wm/layout'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { subscribeDataChanged } from '@/shell/events/bus'
 import './devices.css'
 
 export interface DeviceItem {
@@ -62,6 +63,7 @@ export function DevicesApp({ size, mode }: AppProps) {
 
   useEffect(() => {
     void refresh()
+    return subscribeDataChanged('devices', () => void refresh())
   }, [refresh])
 
   const patchDevice = async (id: string, patch: { power?: boolean; level?: number }) => {

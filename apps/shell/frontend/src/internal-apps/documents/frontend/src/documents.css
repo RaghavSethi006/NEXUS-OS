@@ -102,6 +102,17 @@
   background: var(--bg);
 }
 
+.w-docs-slide-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+}
+
+.w-docs-slide-head > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .w-docs-sheet-tools {
   display: flex;
   align-items: center;

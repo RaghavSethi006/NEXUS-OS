@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AppProps } from '@/apps/types'
 import type { Size } from '@/wm/layout'
 import { Button, useAppActions } from '@/ui'
+import { subscribeTimerCommand, type TimerCommand } from '@/shell/events/bus'
 import './timer.css'
 
 // The timer: a countdown that keeps counting while minimized (the deadline is
@@ -77,6 +78,37 @@ export function TimerApp({ size, mode }: AppProps) {
   const pause = () => persist({ ...saved, running: false, endsAt: null })
   const reset = () => persist({ ...DEFAULT })
   const add = (ms: number) => persist({ ...saved, remainingMs: saved.remainingMs + ms })
+
+  useEffect(() => {
+    return subscribeTimerCommand((cmd: TimerCommand) => {
+      if (cmd.action === 'reset') {
+        persist({ ...DEFAULT })
+      } else if (cmd.action === 'pause') {
+        setSaved((prev) => {
+          const next = { ...prev, running: false, endsAt: null }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+          } catch {
+            /* ignore */
+          }
+          return next
+        })
+      } else if (cmd.action === 'start') {
+        setSaved((prev) => {
+          const next = { ...prev, running: true, endsAt: Date.now() + prev.remainingMs }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+          } catch {
+            /* ignore */
+          }
+          return next
+        })
+      } else if (cmd.action === 'set' && typeof cmd.ms === 'number' && cmd.ms > 0) {
+        const next: Saved = { remainingMs: cmd.ms, running: true, endsAt: Date.now() + cmd.ms }
+        persist(next)
+      }
+    })
+  }, [])
 
   const mm = String(Math.floor(remainingMs / 60_000)).padStart(2, '0')
   const ss = String(Math.floor((remainingMs % 60_000) / 1000)).padStart(2, '0')

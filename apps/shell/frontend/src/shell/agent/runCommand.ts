@@ -73,6 +73,14 @@ export function runCommand(text: string, ctx: CommandContext): Reply {
       return { text: desktop.applyTemplate(cmd.name) }
     case 'openAllApps':
       return { text: desktop.openAllApps() }
+    case 'switchWorkspace':
+      return { text: desktop.goToPage(cmd.page) }
+    case 'newWorkspace':
+      return { text: desktop.createPage(cmd.name ?? `Desktop ${desktop.getPages().length + 1}`) }
+    case 'nextWorkspace':
+      return { text: desktop.nextPage() }
+    case 'prevWorkspace':
+      return { text: desktop.prevPage() }
     case 'tidy':
       return { text: desktop.tidy() }
     case 'closeAll':

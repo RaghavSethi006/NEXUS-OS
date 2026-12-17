@@ -4,6 +4,7 @@ import type { AppMode, AppProps } from '@/apps/types'
 import type { Size } from '@/wm/layout'
 import type { EngineTool, ToolPolicy } from '@/types/agentEvents'
 import { createEngineClient } from '@/shell/agent/engineClient'
+import { subscribeDataChanged } from '@/shell/events/bus'
 import { createFixtureSource, engineSource, withFallback, type FallbackSource, type SourceMode, type ToolsSource } from './source'
 import './tools.css'
 
@@ -62,8 +63,10 @@ export function ToolsManager({ size, mode: fullscreenMode = 'widget', source, no
   useEffect(() => {
     alive.current = true
     void refresh()
+    const unsub = subscribeDataChanged('tools', () => void refresh())
     return () => {
       alive.current = false
+      unsub()
     }
   }, [refresh])
 

@@ -37,3 +37,63 @@ export function getRosterAggregate(): RosterAggregate | null {
 export function resetRosterAggregate(): void {
   last = null
 }
+
+// --- Shared desktop data-change & media/timer command channels (#45) ---
+
+export type ShellDataDomain = 'memory' | 'calendar' | 'files' | 'notifications' | 'devices' | 'mail' | 'tools'
+
+const dataListeners = new Map<ShellDataDomain, Set<() => void>>()
+
+export function emitDataChanged(domain: ShellDataDomain): void {
+  const set = dataListeners.get(domain)
+  if (!set) return
+  for (const listener of [...set]) listener()
+}
+
+export function subscribeDataChanged(domain: ShellDataDomain, listener: () => void): () => void {
+  let set = dataListeners.get(domain)
+  if (!set) {
+    set = new Set()
+    dataListeners.set(domain, set)
+  }
+  set.add(listener)
+  return () => {
+    set?.delete(listener)
+  }
+}
+
+export interface MediaCommand {
+  action: 'play' | 'pause' | 'toggle' | 'next' | 'prev'
+  track?: 'drone' | 'rain' | 'brown' | 'binaural'
+}
+
+const mediaListeners = new Set<(cmd: MediaCommand) => void>()
+
+export function emitMediaCommand(cmd: MediaCommand): void {
+  for (const listener of [...mediaListeners]) listener(cmd)
+}
+
+export function subscribeMediaCommand(listener: (cmd: MediaCommand) => void): () => void {
+  mediaListeners.add(listener)
+  return () => {
+    mediaListeners.delete(listener)
+  }
+}
+
+export interface TimerCommand {
+  action: 'start' | 'pause' | 'reset' | 'set'
+  ms?: number
+}
+
+const timerListeners = new Set<(cmd: TimerCommand) => void>()
+
+export function emitTimerCommand(cmd: TimerCommand): void {
+  for (const listener of [...timerListeners]) listener(cmd)
+}
+
+export function subscribeTimerCommand(listener: (cmd: TimerCommand) => void): () => void {
+  timerListeners.add(listener)
+  return () => {
+    timerListeners.delete(listener)
+  }
+}

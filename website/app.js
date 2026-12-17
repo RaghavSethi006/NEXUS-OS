@@ -88,7 +88,7 @@ const SHOWCASE_STAGES = [
   {
     id: 'scratchpad-qs',
     kicker: '07 · chrome',
-    shortName: 'Scratchpad & Controls',
+    shortName: 'Scratchpad & Ctl',
     title: 'Drop-Down Scratchpad & MenuBar Quick Settings',
     eyebrow: 'Overlays · Ctrl+\\ & Quick Settings',
     copy:
@@ -233,8 +233,13 @@ const APP_DIRECTORY = [
       btn.id = `stage-tab-${item.id}`;
       btn.setAttribute('aria-selected', String(idx === activeIdx));
       btn.innerHTML = `
-        <span class="stage-tab-kicker">${item.kicker}</span>
-        <span class="stage-tab-name">${item.shortName}</span>
+        <span class="stage-thumb-wrap">
+          <img src="${item.image}" alt="" loading="lazy" />
+        </span>
+        <span class="stage-tab-meta">
+          <span class="stage-tab-kicker">${item.kicker}</span>
+          <span class="stage-tab-name">${item.shortName}</span>
+        </span>
       `;
       btn.addEventListener('click', () => selectStage(idx));
       tabsHost.appendChild(btn);
@@ -309,12 +314,16 @@ const APP_DIRECTORY = [
   // Filterable 27-App Directory
   const catButtons = document.querySelectorAll('[data-app-cat]');
   const appsGrid = document.getElementById('apps-grid');
+  const appsCount = document.getElementById('apps-count');
 
   function renderApps(category) {
     if (!appsGrid) return;
     const filtered = category === 'all'
       ? APP_DIRECTORY
       : APP_DIRECTORY.filter((a) => a.cat === category);
+    if (appsCount) {
+      appsCount.textContent = `Showing ${filtered.length} of ${APP_DIRECTORY.length}`;
+    }
     appsGrid.innerHTML = '';
     filtered.forEach((app) => {
       const card = document.createElement('article');

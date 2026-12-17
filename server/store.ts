@@ -922,14 +922,26 @@ export class EngineStore {
 
   settingsView() {
     const s = this.state.settings
-    const hasEnvGemini = Boolean(process.env.GEMINI_API_KEY?.trim())
-    const hasKey = Boolean(s.model_api_key) || (s.model_provider === 'gemini' && hasEnvGemini)
+    const ENV_KEY_BY_PROVIDER: Record<string, string | undefined> = {
+      gemini: process.env.GEMINI_API_KEY,
+      openai: process.env.OPENAI_API_KEY,
+      anthropic: process.env.ANTHROPIC_API_KEY,
+      openrouter: process.env.OPENROUTER_API_KEY,
+      groq: process.env.GROQ_API_KEY,
+      deepseek: process.env.DEEPSEEK_API_KEY,
+      mistral: process.env.MISTRAL_API_KEY,
+      together: process.env.TOGETHER_API_KEY,
+      xai: process.env.XAI_API_KEY,
+    }
+    const hasEnvKey = Boolean(ENV_KEY_BY_PROVIDER[s.model_provider]?.trim())
+    const hasKey = Boolean(s.model_api_key?.trim()) || hasEnvKey
+    const isLocalHostUrl = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:|\/|$)/i.test(
+      s.model_base_url || '',
+    )
+    const LOCAL_ONLY_PROVIDERS = new Set(['none', 'ollama', 'lmstudio', 'llamacpp', 'vllm'])
     const modelAvailable =
-      s.model_provider === 'none' ||
-      s.model_provider === 'ollama' ||
-      s.model_provider === 'lmstudio' ||
-      s.model_provider === 'llamacpp' ||
-      s.model_provider === 'vllm' ||
+      LOCAL_ONLY_PROVIDERS.has(s.model_provider) ||
+      (s.model_provider === 'custom' && (hasKey || isLocalHostUrl)) ||
       hasKey
     return {
       model_provider: s.model_provider,
@@ -948,7 +960,7 @@ export class EngineStore {
       google_live_enabled: s.google_live_enabled,
       has_retrieval_token: Boolean(s.retrieval_api_token),
       ...(s.model_provider !== 'none' && !modelAvailable
-        ? { notice: 'model provider is set without an API key; runs stay deterministic' }
+        ? { notice: `${s.model_provider} needs an API key; runs fall back to local NLU until set` }
         : {}),
     }
   }

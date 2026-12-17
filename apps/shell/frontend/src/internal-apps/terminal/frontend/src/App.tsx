@@ -5,6 +5,7 @@ import { COLS, ROWS, gridDensity, sizeDims, subscribeGridDensity } from '@/wm/la
 import { DesktopContext } from '@/wm/desktopStore'
 import { useAgent } from '@/shell/agent/agentStore'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { emitDataChanged } from '@/shell/events/bus'
 import './terminal.css'
 
 const PROMPT = 'nexus$'
@@ -22,20 +23,31 @@ interface TermLine {
 
 const HELP_TEXT = [
   'available commands:',
-  '  help              show this list',
-  '  status            live engine, agent & grid status',
-  '  apps              list all registered apps',
-  '  open <app>        open an app on the desk',
-  '  close <app>       close an open app',
-  '  tidy              pack open widgets on grid',
-  '  ls [dir]          list workspace files',
-  '  cat <path>        read a workspace file',
-  '  tools             list registered tools & policies',
-  '  memory [query]    search M2-M5 memory records',
-  '  weather [city]    fetch weather report',
-  '  events            show recent engine events',
-  '  date | whoami     runtime date / local operator',
-  '  clear             clear console transcript',
+  '  help                  show this list',
+  '  status                live engine, agent & grid status',
+  '  apps                  list all registered apps',
+  '  open <app>            open an app on the desk',
+  '  close <app>           close an open app',
+  '  tidy                  pack open widgets on grid',
+  '  pages                 list virtual desktops',
+  '  switch <n|name>       switch active virtual desktop',
+  '  ls [dir]              list workspace files',
+  '  cat <path>            read a workspace file',
+  '  mkdir <dir>           create a workspace directory',
+  '  rm <path>             delete a workspace file or folder',
+  '  tools                 list registered tools & policies',
+  '  memory [query]        search M2-M5 memory records',
+  '  reminders             list due reminders',
+  '  remind <title>        create a reminder for today',
+  '  agenda                show upcoming calendar events',
+  '  mail                  list inbox & recent messages',
+  '  devices               list smart home devices',
+  '  scene <focus|night|away> apply a device scene',
+  '  proactive             run proactive engine scan',
+  '  weather [city]        fetch weather report',
+  '  events                show recent engine events',
+  '  date | whoami         runtime date / local operator',
+  '  clear                 clear console transcript',
 ].join('\n')
 
 export function TerminalApp({ size, mode }: AppProps) {
@@ -125,10 +137,33 @@ export function TerminalApp({ size, mode }: AppProps) {
       push('out', desktop.close(arg))
       return
     }
+    if (lower === 'pages') {
+      if (!desktop) return push('err', 'x desktop store unavailable')
+      const active = desktop.getState().activePageId
+      const pages = desktop.getPages()
+      push(
+        'out',
+        pages.map((p, i) => `${p.id === active ? '*' : ' '} ${i + 1}. ${p.name} (${p.id})`).join('\n'),
+      )
+      return
+    }
+    if (lower === 'switch') {
+      if (!desktop) return push('err', 'x desktop store unavailable')
+      if (!arg) return push('err', 'x usage: switch <pageNumber|name>')
+      const num = Number(arg)
+      if (Number.isInteger(num) && num >= 1) {
+        push('out', desktop.goToPage(num))
+        return
+      }
+      const match = desktop.getPages().find((p) => p.name.toLowerCase() === arg.toLowerCase() || p.id === arg)
+      if (!match) return push('err', `x desktop "${arg}" not found`)
+      push('out', desktop.switchPage(match.id))
+      return
+    }
 
     setBusy(true)
     try {
-      const base = engineBaseUrl()
+      const base = engineBaseUrl().replace(/\/$/, '')
       if (lower === 'status') {
         const res = await fetch(`${base}/api/v1/system/diagnostics`)
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -145,6 +180,22 @@ export function TerminalApp({ size, mode }: AppProps) {
         if (!res.ok) throw new Error(`file not found: ${arg}`)
         const d = (await res.json()) as { content: string }
         push('out', d.content.slice(0, 2000))
+      } else if (lower === 'mkdir') {
+        if (!arg) return push('err', 'x usage: mkdir <dir>')
+        const res = await fetch(`${base}/api/v1/files/mkdir`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ path: arg }),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        emitDataChanged('files')
+        push('out', `created directory ${arg}`)
+      } else if (lower === 'rm') {
+        if (!arg) return push('err', 'x usage: rm <path>')
+        const res = await fetch(`${base}/api/v1/files?path=${encodeURIComponent(arg)}`, { method: 'DELETE' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        emitDataChanged('files')
+        push('out', `deleted ${arg}`)
       } else if (lower === 'tools') {
         const res = await fetch(`${base}/api/v1/tools`)
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -155,6 +206,52 @@ export function TerminalApp({ size, mode }: AppProps) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const d = (await res.json()) as { items: Array<{ tier: string; title: string; pinned: boolean }> }
         push('out', d.items.map((m) => `[${m.tier}]${m.pinned ? '*' : ' '} ${m.title}`).join('\n') || 'no memory matches')
+      } else if (lower === 'reminders') {
+        const res = await fetch(`${base}/api/v1/reminders`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const d = (await res.json()) as { reminders: Array<{ title: string; due_at: string; completed: boolean }> }
+        push('out', d.reminders.map((r) => `${r.completed ? '[x]' : '[ ]'} ${r.title} (${r.due_at})`).join('\n') || 'no reminders')
+      } else if (lower === 'remind') {
+        if (!arg) return push('err', 'x usage: remind <title>')
+        const today = new Date().toISOString().slice(0, 10)
+        const res = await fetch(`${base}/api/v1/reminders`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title: arg, due_at: `${today}T09:00` }),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        emitDataChanged('calendar')
+        emitDataChanged('notifications')
+        push('out', `reminder added: ${arg}`)
+      } else if (lower === 'agenda') {
+        const res = await fetch(`${base}/api/v1/events`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const d = (await res.json()) as { events: Array<{ title: string; date: string; start_time?: string }> }
+        push('out', d.events.map((e) => `${e.date} ${e.start_time ?? ''}  ${e.title}`).join('\n') || 'no scheduled events')
+      } else if (lower === 'mail') {
+        const res = await fetch(`${base}/api/v1/mail?folder=all`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const d = (await res.json()) as { messages: Array<{ folder: string; from: string; subject: string; read: boolean }> }
+        push('out', d.messages.slice(0, 8).map((m) => `[${m.folder}]${m.read ? ' ' : '*'} ${m.from}: ${m.subject}`).join('\n') || 'mailbox empty')
+      } else if (lower === 'devices') {
+        const res = await fetch(`${base}/api/v1/devices`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const d = (await res.json()) as { devices: Array<{ name: string; room: string; power: boolean; status_label: string }> }
+        push('out', d.devices.map((dev) => `${dev.power ? 'ON ' : 'OFF'} ${dev.name.padEnd(20, ' ')} (${dev.room}) ${dev.status_label}`).join('\n') || 'no devices')
+      } else if (lower === 'scene') {
+        if (!arg || !['focus', 'night', 'away'].includes(arg.toLowerCase())) {
+          return push('err', 'x usage: scene <focus|night|away>')
+        }
+        const res = await fetch(`${base}/api/v1/devices/scenes/${arg.toLowerCase()}`, { method: 'POST' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        emitDataChanged('devices')
+        push('out', `applied device scene: ${arg.toLowerCase()}`)
+      } else if (lower === 'proactive') {
+        const res = await fetch(`${base}/api/v1/proactive/check`, { method: 'POST' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const d = (await res.json()) as { created?: Array<{ title: string }> }
+        emitDataChanged('notifications')
+        push('out', d.created?.length ? `created ${d.created.length} alert(s): ${d.created.map((c) => c.title).join(', ')}` : 'proactive scan clean — no new alerts')
       } else if (lower === 'weather') {
         const res = await fetch(`${base}/api/v1/weather${arg ? `?location=${encodeURIComponent(arg)}` : ''}`)
         if (!res.ok) throw new Error(`HTTP ${res.status}`)

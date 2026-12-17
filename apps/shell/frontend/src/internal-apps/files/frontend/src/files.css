@@ -13,8 +13,10 @@
 
 .w-files-crumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-sm);
+  row-gap: 4px;
+  column-gap: var(--s-xs);
   min-height: 18px;
 }
 
@@ -25,6 +27,8 @@
   background: transparent;
   color: var(--muted);
   font: var(--fs-micro) var(--mono);
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }

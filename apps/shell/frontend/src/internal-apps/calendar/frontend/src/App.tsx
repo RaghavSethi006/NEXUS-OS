@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppProps } from '@/apps/types'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { emitDataChanged, subscribeDataChanged } from '@/shell/events/bus'
 import { sizeDims } from '@/wm/layout'
 import './calendar.css'
 
@@ -85,6 +86,11 @@ export function CalendarApp({ size, mode }: AppProps) {
     if (!isTiny && !(h === 1 && w >= 2 && !full)) {
       void loadSchedule()
     }
+    return subscribeDataChanged('calendar', () => {
+      if (!isTiny && !(h === 1 && w >= 2 && !full)) {
+        void loadSchedule()
+      }
+    })
   }, [isTiny, h, w, full, loadSchedule])
 
   const addEntry = async () => {
@@ -106,6 +112,7 @@ export function CalendarApp({ size, mode }: AppProps) {
       }
       setNewTitle('')
       await loadSchedule()
+      emitDataChanged('notifications')
     } catch {
       /* offline */
     }

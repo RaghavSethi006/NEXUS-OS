@@ -3,6 +3,7 @@ import { Badge, Button, EmptyState, Input, Label, SearchField, Textarea } from '
 import type { AppProps } from '@/apps/types'
 import { sizeDims } from '@/wm/layout'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { subscribeDataChanged } from '@/shell/events/bus'
 import './mail.css'
 
 export interface MailMessage {
@@ -51,6 +52,7 @@ export function MailApp({ size, mode }: AppProps) {
 
   useEffect(() => {
     void refresh()
+    return subscribeDataChanged('mail', () => void refresh())
   }, [refresh])
 
   const unreadCount = useMemo(

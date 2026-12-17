@@ -57,6 +57,10 @@
   color: var(--accent);
 }
 
+.w-mem-notice[data-error] {
+  color: var(--danger, #e05d44);
+}
+
 .w-mem-pane {
   flex: 1;
   min-height: 0;

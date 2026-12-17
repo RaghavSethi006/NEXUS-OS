@@ -8,6 +8,7 @@ import { FileViewer } from './viewers'
 import { putMedia, showInWidget, type AnyMediaPayload } from '@/apps/mediaInbox'
 import { getSharedSpaces, subscribeSharedSpaces } from '@/shell/sharedSpaces'
 import { DesktopContext } from '@/wm/desktopStore'
+import { emitDataChanged, subscribeDataChanged } from '@/shell/events/bus'
 import type { ArticleBlock } from '@/types/agentEvents'
 import './files.css'
 
@@ -95,10 +96,13 @@ export function Files({ size, mode, source }: FilesProps) {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [homeAttempt, setHomeAttempt] = useState(0)
-  const [creating, setCreating] = useState(false)
+  const [createMode, setCreateMode] = useState<'file' | 'folder' | null>(null)
   const [newName, setNewName] = useState('')
+  const [renaming, setRenaming] = useState(false)
+  const [renameDraft, setRenameDraft] = useState('')
   const [editingText, setEditingText] = useState<string | null>(null)
   const [saveNote, setSaveNote] = useState<string | null>(null)
+  const [opError, setOpError] = useState<string | null>(null)
 
   const root = roots.find((r) => r.id === rootId) ?? roots[0]
   const current = stack[stack.length - 1]
@@ -127,6 +131,10 @@ export function Files({ size, mode, source }: FilesProps) {
       alive = false
     }
   }, [root, homeAttempt])
+
+  useEffect(() => {
+    return subscribeDataChanged('files', () => setAttempt((n) => n + 1))
+  }, [])
 
   // Read the current folder whenever it changes (or a retry is asked for).
   useEffect(() => {
@@ -295,30 +303,92 @@ export function Files({ size, mode, source }: FilesProps) {
     else setAttempt((n) => n + 1)
   }
 
-  const createNewFile = async () => {
+  const createEntry = async () => {
     const clean = newName.trim().replace(/^\/+/, '')
-    if (!clean || !source.writeText || !current) return
+    if (!clean || !current || !createMode) return
     const prefix = current.endsWith('/') ? current : `${current}/`
     const full = `${prefix}${clean}`
-    await source.writeText(full, `# ${clean}\n\n`)
-    setNewName('')
-    setCreating(false)
-    setAttempt((n) => n + 1)
+    setOpError(null)
+    try {
+      if (createMode === 'folder') {
+        if (!source.mkdir) return
+        await source.mkdir(full)
+      } else {
+        if (!source.writeText) return
+        await source.writeText(full, `# ${clean}\n\n`)
+      }
+      setNewName('')
+      setCreateMode(null)
+      setAttempt((n) => n + 1)
+      emitDataChanged('files')
+    } catch (e) {
+      setOpError(messageOf(e))
+    }
   }
 
   const saveEditedFile = async () => {
     if (!selected || editingText === null || !source.writeText) return
-    await source.writeText(selected.path, editingText)
-    setSaveNote('saved')
-    setAttempt((n) => n + 1)
+    setOpError(null)
+    try {
+      await source.writeText(selected.path, editingText)
+      setSaveNote('saved')
+      setAttempt((n) => n + 1)
+      emitDataChanged('files')
+    } catch (e) {
+      setOpError(messageOf(e))
+    }
+  }
+
+  const renameSelectedFile = async () => {
+    if (!selected || !source.rename) return
+    const clean = renameDraft.trim().replace(/[\\/]+/g, '')
+    if (!clean || clean === selected.name) {
+      setRenaming(false)
+      return
+    }
+    const slash = selected.path.lastIndexOf('/')
+    const nextPath = slash >= 0 ? `${selected.path.slice(0, slash + 1)}${clean}` : clean
+    setOpError(null)
+    try {
+      await source.rename(selected.path, nextPath)
+      setSelected({ ...selected, name: clean, path: nextPath })
+      setRenaming(false)
+      setSaveNote('renamed')
+      setAttempt((n) => n + 1)
+      emitDataChanged('files')
+    } catch (e) {
+      setOpError(messageOf(e))
+    }
   }
 
   const deleteSelectedFile = async () => {
     if (!selected || !source.remove) return
-    await source.remove(selected.path)
-    setSelected(null)
-    setEditingText(null)
-    setAttempt((n) => n + 1)
+    setOpError(null)
+    try {
+      await source.remove(selected.path)
+      setSelected(null)
+      setEditingText(null)
+      setRenaming(false)
+      setAttempt((n) => n + 1)
+      emitDataChanged('files')
+    } catch (e) {
+      setOpError(messageOf(e))
+    }
+  }
+
+  const deleteCurrentFolder = async () => {
+    if (!current || stack.length <= 1 || !source.remove || !current.startsWith('server://')) return
+    setOpError(null)
+    try {
+      await source.remove(current)
+      setStack((s) => s.slice(0, -1))
+      setSelected(null)
+      setEditingText(null)
+      setAttempt((n) => n + 1)
+      emitDataChanged('files')
+    } catch (e) {
+      setOpError(messageOf(e))
+    }
   }
 
   const crumbs = (
@@ -328,7 +398,11 @@ export function Files({ size, mode, source }: FilesProps) {
       rootId={root?.id}
       fixture={source.kind === 'fixture'}
       writable={isWritableDir}
-      onNewFile={() => setCreating((v) => !v)}
+      canMkdir={Boolean(source.mkdir)}
+      canDeleteCurrentFolder={Boolean(isWritableDir && stack.length > 1 && source.remove)}
+      onNewFile={() => setCreateMode((v) => (v === 'file' ? null : 'file'))}
+      onNewFolder={() => setCreateMode((v) => (v === 'folder' ? null : 'folder'))}
+      onDeleteFolder={() => void deleteCurrentFolder()}
       onRoot={switchRoot}
       onGo={go}
       onUp={up}
@@ -370,21 +444,26 @@ export function Files({ size, mode, source }: FilesProps) {
   return (
     <div className="w-files" data-view={mode === 'fullscreen' ? 'full' : 'split'}>
       {crumbs}
-      {creating && isWritableDir && (
+      {opError && (
+        <p className="w-files-note" data-error role="alert">
+          {opError}
+        </p>
+      )}
+      {createMode && isWritableDir && (
         <div className="w-files-newrow">
           <input
-            aria-label="new file name"
+            aria-label={createMode === 'folder' ? 'new folder name' : 'new file name'}
             className="nx-input w-files-newinput"
-            placeholder="notes.md"
+            placeholder={createMode === 'folder' ? 'projects' : 'notes.md'}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') void createNewFile()
-              if (e.key === 'Escape') setCreating(false)
+              if (e.key === 'Enter') void createEntry()
+              if (e.key === 'Escape') setCreateMode(null)
             }}
           />
-          <button type="button" className="w-files-up" onClick={() => void createNewFile()}>
-            create
+          <button type="button" className="w-files-up" onClick={() => void createEntry()}>
+            create {createMode}
           </button>
         </div>
       )}
@@ -395,7 +474,11 @@ export function Files({ size, mode, source }: FilesProps) {
             error={error}
             entries={entries}
             selected={selected}
-            onEnter={enter}
+            onEnter={(entry) => {
+              setRenaming(false)
+              setOpError(null)
+              void enter(entry)
+            }}
             onRetry={retry}
             showMeta
             showDates={mode === 'fullscreen'}
@@ -405,29 +488,64 @@ export function Files({ size, mode, source }: FilesProps) {
           (editingText !== null && source.writeText && selected.path.startsWith('server://') ? (
             <div className="w-files-viewer">
               <div className="w-files-viewer-head">
-                <span className="w-files-viewer-name">{selected.name}</span>
-                <span className="w-files-viewer-meta">{saveNote ?? ''}</span>
-                <button type="button" className="w-files-up" onClick={() => void saveEditedFile()}>
-                  save
-                </button>
-                <button
-                  type="button"
-                  className="w-files-up"
-                  onClick={() =>
-                    openInWidget('reader', {
-                      kind: 'article',
-                      title: selected.name,
-                      blocks: toArticleBlocks(editingText, selected.name.endsWith('.md')),
-                      evidenceRefs: [selected.path],
-                    })
-                  }
-                >
-                  reader
-                </button>
-                {source.remove && (
-                  <button type="button" className="w-files-up" onClick={() => void deleteSelectedFile()}>
-                    delete
-                  </button>
+                {renaming ? (
+                  <>
+                    <input
+                      aria-label="rename file"
+                      className="nx-input w-files-newinput"
+                      value={renameDraft}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void renameSelectedFile()
+                        if (e.key === 'Escape') setRenaming(false)
+                      }}
+                    />
+                    <button type="button" className="w-files-up" onClick={() => void renameSelectedFile()}>
+                      apply
+                    </button>
+                    <button type="button" className="w-files-up" onClick={() => setRenaming(false)}>
+                      cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="w-files-viewer-name">{selected.name}</span>
+                    <span className="w-files-viewer-meta">{saveNote ?? ''}</span>
+                    <button type="button" className="w-files-up" onClick={() => void saveEditedFile()}>
+                      save
+                    </button>
+                    {source.rename && (
+                      <button
+                        type="button"
+                        className="w-files-up"
+                        onClick={() => {
+                          setRenameDraft(selected.name)
+                          setRenaming(true)
+                        }}
+                      >
+                        rename
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="w-files-up"
+                      onClick={() =>
+                        openInWidget('reader', {
+                          kind: 'article',
+                          title: selected.name,
+                          blocks: toArticleBlocks(editingText, selected.name.endsWith('.md')),
+                          evidenceRefs: [selected.path],
+                        })
+                      }
+                    >
+                      reader
+                    </button>
+                    {source.remove && (
+                      <button type="button" className="w-files-up" onClick={() => void deleteSelectedFile()}>
+                        delete
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
               <textarea
@@ -509,7 +627,11 @@ function Crumbs({
   rootId,
   fixture,
   writable,
+  canMkdir,
+  canDeleteCurrentFolder,
   onNewFile,
+  onNewFolder,
+  onDeleteFolder,
   onRoot,
   onGo,
   onUp,
@@ -519,7 +641,11 @@ function Crumbs({
   rootId: string | undefined
   fixture: boolean
   writable?: boolean
+  canMkdir?: boolean
+  canDeleteCurrentFolder?: boolean
   onNewFile?: () => void
+  onNewFolder?: () => void
+  onDeleteFolder?: () => void
   onRoot: (id: string) => void
   onGo: (index: number) => void
   onUp: () => void
@@ -575,6 +701,16 @@ function Crumbs({
       {writable && onNewFile && (
         <button type="button" className="w-files-up" onClick={onNewFile}>
           + file
+        </button>
+      )}
+      {writable && canMkdir && onNewFolder && (
+        <button type="button" className="w-files-up" onClick={onNewFolder}>
+          + folder
+        </button>
+      )}
+      {writable && canDeleteCurrentFolder && onDeleteFolder && (
+        <button type="button" className="w-files-up" onClick={onDeleteFolder}>
+          delete folder
         </button>
       )}
       {fixture && <span className="w-files-source">fixture</span>}

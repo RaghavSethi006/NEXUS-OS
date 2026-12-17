@@ -86,7 +86,7 @@
                 id="reel-video"
                 class="reel-media"
                 src="./assets/nexus-demo.webm"
-                poster="./assets/01-desktop-main-paper.png"
+                poster="./assets/02-desktop-workspace-dark.png"
                 autoplay
                 loop
                 muted
@@ -124,7 +124,7 @@
       </section>
 
       <!-- Interactive Stage & Style Gallery -->
-      <section id="showcase" class="section section--dark">
+      <section id="showcase" class="section section--alt">
         <div class="container">
           <div class="section-header">
             <div>
@@ -256,7 +256,7 @@
       </section>
 
       <!-- Complete 27-App Directory -->
-      <section id="apps" class="section">
+      <section id="apps" class="section section--alt">
         <div class="container">
           <div class="section-header">
             <div>
@@ -268,13 +268,16 @@
             </p>
           </div>
 
-          <div class="category-tabs" role="tablist" aria-label="Filter applications by category">
-            <button type="button" class="category-tab" data-app-cat="all" role="tab" aria-selected="true">All 27 Apps</button>
-            <button type="button" class="category-tab" data-app-cat="core" role="tab" aria-selected="false">Core Desk</button>
-            <button type="button" class="category-tab" data-app-cat="studio" role="tab" aria-selected="false">Productivity Studio</button>
-            <button type="button" class="category-tab" data-app-cat="knowledge" role="tab" aria-selected="false">Web &amp; Knowledge</button>
-            <button type="button" class="category-tab" data-app-cat="agents" role="tab" aria-selected="false">Agents &amp; Memory</button>
-            <button type="button" class="category-tab" data-app-cat="media" role="tab" aria-selected="false">Media &amp; Hardware</button>
+          <div class="apps-toolbar">
+            <div class="category-tabs" role="tablist" aria-label="Filter applications by category">
+              <button type="button" class="category-tab" data-app-cat="all" role="tab" aria-selected="true">All 27 Apps</button>
+              <button type="button" class="category-tab" data-app-cat="core" role="tab" aria-selected="false">Core Desk</button>
+              <button type="button" class="category-tab" data-app-cat="studio" role="tab" aria-selected="false">Productivity Studio</button>
+              <button type="button" class="category-tab" data-app-cat="knowledge" role="tab" aria-selected="false">Web &amp; Knowledge</button>
+              <button type="button" class="category-tab" data-app-cat="agents" role="tab" aria-selected="false">Agents &amp; Memory</button>
+              <button type="button" class="category-tab" data-app-cat="media" role="tab" aria-selected="false">Media &amp; Hardware</button>
+            </div>
+            <span id="apps-count" class="apps-count">Showing 27 of 27</span>
           </div>
 
           <div id="apps-grid" class="apps-grid" aria-live="polite"></div>
@@ -367,7 +370,9 @@
         <span id="lightbox-label">Screenshot Preview</span>
         <button type="button" id="lightbox-close" class="lightbox-close">close [Esc]</button>
       </div>
-      <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+      </div>
     </dialog>
 
     <script src="./app.js" defer></script>

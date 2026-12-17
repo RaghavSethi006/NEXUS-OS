@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Badge, Button, Input, Tabs, Textarea } from '@/ui'
 import type { AppProps } from '@/apps/types'
 import { sizeDims } from '@/wm/layout'
 import { engineBaseUrl } from '@/shell/engineConfig'
+import { emitDataChanged } from '@/shell/events/bus'
 import './documents.css'
 
 type DocKind = 'doc' | 'sheet' | 'slides'
@@ -12,6 +13,12 @@ interface SlideItem {
   heading: string
   bulletsText: string
 }
+
+const DRAFT_KEY = 'nexus-documents-draft-v1'
+
+const DEFAULT_TITLE = 'Nexus Quarterly Brief'
+const DEFAULT_BODY =
+  'Executive Summary\n\nNexus OS keeps your desktop organized across virtual pages while persisting notes, schedules, memory proposals, and workspace artifacts locally.\n\nAction Items\n- Review pending memory proposals in Memory [m].\n- Export final deliverables as PDF, DOCX, XLSX, or PPTX.'
 
 const DEFAULT_ROWS: string[][] = [
   ['Metric', 'Q1', 'Q2', 'Target'],
@@ -31,19 +38,45 @@ const DEFAULT_SLIDES: SlideItem[] = [
   },
 ]
 
+interface StoredDraft {
+  kind?: DocKind
+  title?: string
+  body?: string
+  rows?: string[][]
+  slides?: SlideItem[]
+}
+
+function loadDraft(): StoredDraft {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return typeof parsed === 'object' && parsed ? (parsed as StoredDraft) : {}
+  } catch {
+    return {}
+  }
+}
+
 export function DocumentsApp({ size, mode }: AppProps) {
   const { w, h } = sizeDims(size)
   const compact = w <= 1 && h <= 1 && mode !== 'fullscreen'
 
-  const [kind, setKind] = useState<DocKind>('doc')
-  const [title, setTitle] = useState('Nexus Quarterly Brief')
-  const [body, setBody] = useState(
-    'Executive Summary\n\nNexus OS keeps your desktop organized across virtual pages while persisting notes, schedules, memory proposals, and workspace artifacts locally.\n\nAction Items\n- Review pending memory proposals in Memory [m].\n- Export final deliverables as PDF, DOCX, XLSX, or PPTX.',
-  )
-  const [rows, setRows] = useState<string[][]>(DEFAULT_ROWS)
-  const [slides, setSlides] = useState<SlideItem[]>(DEFAULT_SLIDES)
+  const [initialDraft] = useState(loadDraft)
+  const [kind, setKind] = useState<DocKind>(initialDraft.kind ?? 'doc')
+  const [title, setTitle] = useState(initialDraft.title ?? DEFAULT_TITLE)
+  const [body, setBody] = useState(initialDraft.body ?? DEFAULT_BODY)
+  const [rows, setRows] = useState<string[][]>(initialDraft.rows?.length ? initialDraft.rows : DEFAULT_ROWS)
+  const [slides, setSlides] = useState<SlideItem[]>(initialDraft.slides?.length ? initialDraft.slides : DEFAULT_SLIDES)
   const [busy, setBusy] = useState<string | null>(null)
   const [status, setStatus] = useState<string>('ready to export')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ kind, title, body, rows, slides }))
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [kind, title, body, rows, slides])
 
   const base = engineBaseUrl().replace(/\/$/, '')
 
@@ -82,6 +115,7 @@ export function DocumentsApp({ size, mode }: AppProps) {
       if (saveToFiles) {
         const data = (await res.json()) as { filename: string; bytes: number }
         setStatus(`saved ${data.filename} (${data.bytes} B) to Files`)
+        emitDataChanged('files')
         return
       }
       const blob = await res.blob()
@@ -108,8 +142,32 @@ export function DocumentsApp({ size, mode }: AppProps) {
     setRows((prev) => [...prev, Array(prev[0]?.length ?? 4).fill('')])
   }
 
+  const removeLastRow = () => {
+    setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev))
+  }
+
+  const addCol = () => {
+    setRows((prev) => prev.map((row, idx) => [...row, idx === 0 ? `Col ${row.length + 1}` : '']))
+  }
+
+  const removeLastCol = () => {
+    setRows((prev) => ((prev[0]?.length ?? 0) > 1 ? prev.map((row) => row.slice(0, -1)) : prev))
+  }
+
   const addSlide = () => {
     setSlides((prev) => [...prev, { heading: `Slide ${prev.length + 1}`, bulletsText: 'Key point 1\nKey point 2' }])
+  }
+
+  const removeSlide = (idx: number) => {
+    setSlides((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev))
+  }
+
+  const resetDraft = () => {
+    setTitle(DEFAULT_TITLE)
+    setBody(DEFAULT_BODY)
+    setRows(DEFAULT_ROWS)
+    setSlides(DEFAULT_SLIDES)
+    setStatus('reset to sample draft')
   }
 
   if (compact) {
@@ -138,6 +196,7 @@ export function DocumentsApp({ size, mode }: AppProps) {
           placeholder="Document title…"
         />
         <Badge tone="accent">{kind}</Badge>
+        <Button onClick={resetDraft}>reset</Button>
       </header>
 
       <Tabs
@@ -187,7 +246,12 @@ export function DocumentsApp({ size, mode }: AppProps) {
                   </table>
                 </div>
                 <div className="w-docs-sheet-tools">
-                  <Button onClick={addRow}>+ row</Button>
+                  <div className="w-docs-compact-actions">
+                    <Button onClick={addRow}>+ row</Button>
+                    <Button disabled={rows.length <= 1} onClick={removeLastRow}>- row</Button>
+                    <Button onClick={addCol}>+ col</Button>
+                    <Button disabled={(rows[0]?.length ?? 0) <= 1} onClick={removeLastCol}>- col</Button>
+                  </div>
                   <span className="w-docs-meta">{rows.length} rows × {rows[0]?.length ?? 0} cols</span>
                 </div>
               </div>
@@ -201,15 +265,25 @@ export function DocumentsApp({ size, mode }: AppProps) {
                 <div className="w-docs-slides">
                   {slides.map((s, idx) => (
                     <div key={idx} className="w-docs-slide-card">
-                      <Input
-                        aria-label={`slide ${idx + 1} heading`}
-                        value={s.heading}
-                        onChange={(e) =>
-                          setSlides((prev) =>
-                            prev.map((item, i) => (i === idx ? { ...item, heading: e.target.value } : item)),
-                          )
-                        }
-                      />
+                      <div className="w-docs-slide-head">
+                        <Input
+                          aria-label={`slide ${idx + 1} heading`}
+                          value={s.heading}
+                          onChange={(e) =>
+                            setSlides((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, heading: e.target.value } : item)),
+                            )
+                          }
+                        />
+                        {slides.length > 1 && (
+                          <Button
+                            aria-label={`delete slide ${idx + 1}`}
+                            onClick={() => removeSlide(idx)}
+                          >
+                            remove
+                          </Button>
+                        )}
+                      </div>
                       <Textarea
                         aria-label={`slide ${idx + 1} bullets`}
                         rows={3}

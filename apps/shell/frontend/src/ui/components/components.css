@@ -297,6 +297,8 @@
 }
 
 .nx-select-btn {
+  display: inline-flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-sm);
   min-width: 96px;

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/ui/testing/fixtures'
 import { resetSharedSpacesForTests } from '@/shell/sharedSpaces'
 import { createSpeechSink, SpeechSinkProvider } from '@/shell/voice/speechSink'
+import { MOD_LABEL } from '@/keybindings'
 import { SettingsApp } from './App'
 import type { EngineSettingsView } from '@/shell/agent/engineClient'
 
@@ -84,7 +85,7 @@ describe('settings', () => {
     expect(theme).toHaveAccessibleDescription('system follows your OS')
     expect(screen.getByRole('group', { name: 'grid' })).toHaveTextContent('6 × 4')
     expect(screen.getByRole('group', { name: 'widgets open' })).toHaveTextContent(/\d+/)
-    expect(screen.getByRole('group', { name: 'spotlight' })).toHaveTextContent('⌘K')
+    expect(screen.getByRole('group', { name: 'spotlight' })).toHaveTextContent(`${MOD_LABEL}+K`)
   })
 
   it('speak replies switch reflects stored mute and toggles with Space', async () => {
@@ -168,5 +169,29 @@ describe('settings', () => {
 
     await user.click(screen.getByRole('button', { name: 'remove space D:/Projects' }))
     expect(screen.queryByRole('list', { name: 'configured shared spaces' })).toBeNull()
+  })
+
+  it('captures keyboard shortcut conflicts, displays alert, and resets overrides', async () => {
+    const user = userEvent.setup()
+    const sink = createSpeechSink({ fetchImpl: async () => new Response('', { status: 503 }) })
+    renderWithProviders(
+      <SpeechSinkProvider sink={sink}>
+        <SettingsApp instanceId="k1" size="4x2" mode="fullscreen" />
+      </SpeechSinkProvider>,
+    )
+
+    // Keyboard section renders directly in fullscreen mode
+    await user.click(screen.getByRole('button', { name: 'change binding for Grow focused' }))
+
+    // Attempt to bind Mod+ArrowLeft (which is already Focus left) -> conflict alert
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', metaKey: true, ctrlKey: true, bubbles: true }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/conflicts with Focus left/i)
+
+    // Now bind a free chord (Mod+Shift+G) and reset all
+    await user.click(screen.getByRole('button', { name: 'change binding for Grow focused' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', metaKey: true, ctrlKey: true, shiftKey: true, bubbles: true }))
+    const resetAllBtn = await screen.findByRole('button', { name: /reset all/i })
+    await user.click(resetAllBtn)
+    expect(window.localStorage.getItem('nexus-keybindings-v1')).toBe('{}')
   })
 })

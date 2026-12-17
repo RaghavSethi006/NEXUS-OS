@@ -57,6 +57,7 @@ import {
   comboLabel,
   IS_MAC,
   MOD_LABEL,
+  subscribeKeybindings,
   type KeybindingAction,
 } from '@/keybindings'
 import './settings.css'
@@ -122,12 +123,11 @@ const RETRIEVAL_MODES: SelectOption[] = [
   { value: 'fixtures', label: 'mock (fixtures)' },
 ]
 
-const KEYS: Array<[keys: string, does: string]> = [
-  ['⌘K', 'spotlight'],
-  ['⌘M', 'minimize focused'],
-  ['⌘↵', 'fullscreen focused'],
-  ['esc', 'leave fullscreen'],
-  ['⌘.', 'summon the dock'],
+const LEGEND_ACTIONS: Array<[actionId: string, does: string]> = [
+  ['spotlight', 'spotlight'],
+  ['toggle-minimize', 'minimize focused'],
+  ['toggle-fullscreen', 'fullscreen focused'],
+  ['dock', 'summon the dock'],
 ]
 
 const SYNC_TEXT: Record<SyncStatus, string> = {
@@ -260,6 +260,12 @@ export function SettingsApp({ size, mode }: AppProps) {
   const engine = useEngineSettings(wide)
   const { sink, state: voiceState } = useSpeechSink()
   const [search, setSearch] = useState('')
+  const [kb] = useState(() => createKeybindings())
+  const [, setKbTick] = useState(0)
+  useEffect(() => subscribeKeybindings(() => {
+    kb.reload()
+    setKbTick((t) => t + 1)
+  }), [kb])
   const q = search.trim().toLowerCase()
   const matches = (keywords: string) => !q || keywords.toLowerCase().includes(q)
 
@@ -274,7 +280,7 @@ export function SettingsApp({ size, mode }: AppProps) {
   // 1x1: just the theme — the one switch that matters — plus a link to expand.
   if (!wide) {
     return (
-      <SettingsTemplate>
+      <SettingsTemplate className="w-settings-compact">
         <SettingsSection title="theme">
           {themes}
           <button
@@ -377,11 +383,14 @@ export function SettingsApp({ size, mode }: AppProps) {
 
       {matches('keys shortcuts spotlight minimize fullscreen dock') && (
         <SettingsSection title="keys">
-          {KEYS.map(([keys, does]) => (
-            <SettingsRow key={keys} label={does}>
-              <Kbd>{keys}</Kbd>
+          {LEGEND_ACTIONS.map(([actionId, does]) => (
+            <SettingsRow key={actionId} label={does}>
+              <Kbd>{comboLabel(kb.comboFor(actionId))}</Kbd>
             </SettingsRow>
           ))}
+          <SettingsRow label="leave fullscreen">
+            <Kbd>esc</Kbd>
+          </SettingsRow>
         </SettingsSection>
       )}
       {matches('keyboard bindings rebind shortcuts workspace window tiling system') && <KeyboardSection />}
@@ -736,6 +745,11 @@ function EngineSection({ engine }: { engine: EngineSettingsState }) {
           <SettingsRow label="api key" hint={view.has_model_api_key ? 'saved' : 'hosted providers need one; local servers optional'}>
             <CommitInput label="model api key" className="w-settings-field" secret initial="" onCommit={(key) => put({ model_api_key: key })} />
           </SettingsRow>
+          {view.notice && (
+            <SettingsRow label="status" hint={view.notice}>
+              <span className="w-settings-state">{view.model_available ? 'ready' : 'fallback'}</span>
+            </SettingsRow>
+          )}
         </>
       ) : (
         <SettingsRow label="engine" hint="start the engine to inspect its settings">
@@ -1070,31 +1084,43 @@ function StorageSection({ engine }: { engine: EngineSettingsState }) {
 /** Keyboard bindings editor: every tiling/focus/workspace/system action, user-rebindable. */
 function KeyboardSection() {
   const [kb] = useState(() => createKeybindings())
+  const [, setTick] = useState(0)
   const [capturing, setCapturing] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ actionId: string; message: string } | null>(null)
+
+  useEffect(
+    () =>
+      subscribeKeybindings(() => {
+        kb.reload()
+        setTick((t) => t + 1)
+      }),
+    [kb],
+  )
 
   const startCapture = (id: string) => {
     setError(null)
     setCapturing(id)
   }
-  const cancelCapture = () => setCapturing(null)
 
   useEffect(() => {
     if (!capturing) return undefined
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopImmediatePropagation()
         setCapturing(null)
         return
       }
       const combo = kb.comboFromEvent(e)
       if (!combo) return
       e.preventDefault()
+      e.stopImmediatePropagation()
       const conflict = kb.bind(capturing, combo)
-      setError(conflict ?? null)
+      setError(conflict ? { actionId: capturing, message: conflict } : null)
       setCapturing(null)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [capturing, kb])
 
   const byCategory = Object.values(kb.actions).reduce<Record<string, KeybindingAction[]>>(
@@ -1102,7 +1128,7 @@ function KeyboardSection() {
       ;(acc[a.category] ??= []).push(a)
       return acc
     },
-    {}
+    {},
   )
 
   const categoryLabels: Record<string, string> = {
@@ -1117,13 +1143,29 @@ function KeyboardSection() {
     setError(null)
   }
 
+  const overrideCount = Object.keys(kb.overrides).length
+
   return (
     <SettingsSection title="keyboard bindings">
-      <p className="w-settings-hint">
-        Click a chord to capture a new one. {`${MOD_LABEL} `}is{' '}
-        {IS_MAC ? '⌘ (Command)' : 'Ctrl'} on this machine. Conflicts are rejected and changes save
-        automatically.
-      </p>
+      <div className="w-settings-inline">
+        <p className="w-settings-hint">
+          Click a chord to capture a new one. {`${MOD_LABEL} `}is{' '}
+          {IS_MAC ? '⌘ (Command)' : 'Ctrl'} on this machine. Conflicts are rejected and changes save
+          automatically.
+        </p>
+        {overrideCount > 0 && (
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              kb.resetAll()
+              setError(null)
+            }}
+          >
+            reset all ({overrideCount})
+          </button>
+        )}
+      </div>
       {Object.entries(byCategory).map(([category, actions]) => (
         <SettingsSection key={category} title={categoryLabels[category] ?? category}>
           {actions.sort((a, b) => a.label.localeCompare(b.label)).map((action) => {
@@ -1139,7 +1181,16 @@ function KeyboardSection() {
               >
                 <div className="w-settings-key-controls">
                   {isCapturing ? (
-                    <span className="w-settings-capture">Press a key… (Esc to cancel)</span>
+                    <>
+                      <span className="w-settings-capture">Press a key… (Esc to cancel)</span>
+                      <button
+                        type="button"
+                        className="w-settings-reset-key"
+                        onClick={() => setCapturing(null)}
+                      >
+                        cancel
+                      </button>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -1160,8 +1211,10 @@ function KeyboardSection() {
                       reset
                     </button>
                   )}
-                  {error && capturing === action.id && (
-                    <span className="w-settings-key-error">{error}</span>
+                  {error?.actionId === action.id && (
+                    <span className="w-settings-key-error" role="alert">
+                      {error.message}
+                    </span>
                   )}
                 </div>
               </SettingsRow>

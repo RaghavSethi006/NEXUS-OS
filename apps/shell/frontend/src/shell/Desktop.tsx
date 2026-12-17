@@ -24,7 +24,7 @@ import { DotField, type Soul } from './DotField'
 import { InstanceHost } from './InstanceHost'
 import { createVoiceStore, VoiceProvider } from './voice/voiceStore'
 import { WidgetGrid } from './WidgetGrid'
-import { createKeybindings, type KeybindingContext } from '@/keybindings'
+import { comboEqual, createKeybindings, subscribeKeybindings, type KeybindingContext } from '@/keybindings'
 import { subscribeGestureAction } from '@/vision'
 
 /** The whole screen. Providers first, then the layers back to front. */
@@ -184,13 +184,14 @@ function DesktopScreen({ sink, dockSummon, summonDock, dressing }: DesktopScreen
   // (Spotlight, the dock, the avatar picker) stop it before it reaches here.
   useEffect(() => {
     const kb = createKeybindings()
+    const unsubscribe = subscribeKeybindings(() => kb.reload())
     const onKey = (e: KeyboardEvent) => {
       if (locked) return
       const mod = e.metaKey || e.ctrlKey
-      const key = e.key.toLowerCase()
+      const combo = kb.comboFromEvent(e)
 
-      // ⌘K toggles spotlight even while it is open (muscle memory).
-      if (mod && key === 'k') {
+      // Custom or default spotlight chord toggles spotlight even while open.
+      if (combo && comboEqual(combo, kb.comboFor('spotlight'))) {
         e.preventDefault()
         setOverviewOpen(false)
         setScratchpadOpen(false)
@@ -199,8 +200,7 @@ function DesktopScreen({ sink, dockSummon, summonDock, dressing }: DesktopScreen
         return
       }
 
-      // While spotlight is open, only Escape and ⌘K close it; everything else
-      // is left to Spotlight itself so tiling chords don't fire behind it.
+      // While spotlight is open, only Escape and Spotlight chord close it.
       if (spot.open) {
         if (e.key === 'Escape') {
           e.preventDefault()
@@ -234,7 +234,10 @@ function DesktopScreen({ sink, dockSummon, summonDock, dressing }: DesktopScreen
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('keydown', onKey)
+    }
   }, [locked, spot.open, overviewOpen, scratchpadOpen, desk, desktop, agent, openSpotlight, closeSpotlight, summonDock, toggleOverview, toggleReducedMotion, toggleScratchpad, lockScreen])
 
   return (

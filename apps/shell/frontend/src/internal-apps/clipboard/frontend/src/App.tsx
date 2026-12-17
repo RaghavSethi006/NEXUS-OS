@@ -32,6 +32,12 @@ function saveClips(entries: ClipEntry[]) {
   }
 }
 
+function looksLikeSecret(text: string): boolean {
+  return /\b(sk-[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|eyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}|Bearer\s+[A-Za-z0-9._-]{16,})\b/.test(
+    text,
+  )
+}
+
 export function ClipboardApp({ size, mode }: AppProps) {
   const { w, h } = sizeDims(size)
   const tiny = w === 1 && h === 1 && mode !== 'fullscreen'
@@ -40,6 +46,7 @@ export function ClipboardApp({ size, mode }: AppProps) {
   const [query, setQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [paused, setPaused] = useState(false)
+  const [maskSecrets, setMaskSecrets] = useState(true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const pushText = useCallback(
@@ -150,6 +157,9 @@ export function ClipboardApp({ size, mode }: AppProps) {
         <Button onClick={() => setPaused((p) => !p)}>
           {paused ? 'resume' : 'pause'}
         </Button>
+        <Button onClick={() => setMaskSecrets((m) => !m)}>
+          {maskSecrets ? 'reveal secrets' : 'mask secrets'}
+        </Button>
         <Button onClick={() => void pasteFromSystem()}>
           read clipboard
         </Button>
@@ -188,22 +198,28 @@ export function ClipboardApp({ size, mode }: AppProps) {
         <div className="w-clip-empty">copy text anywhere or add a snippet above.</div>
       ) : (
         <ul className="w-clip-list">
-          {filtered.map((item) => (
-            <li key={item.id} className="w-clip-row" data-pinned={item.pinned || undefined}>
-              <pre className="w-clip-text">{item.text}</pre>
-              <div className="w-clip-tools">
-                <button type="button" className="w-clip-btn" onClick={() => void copyBack(item)}>
-                  {copiedId === item.id ? 'copied' : 'copy'}
-                </button>
-                <button type="button" className="w-clip-btn" onClick={() => togglePin(item.id)}>
-                  {item.pinned ? 'unpin' : 'pin'}
-                </button>
-                <button type="button" className="w-clip-btn" onClick={() => removeEntry(item.id)}>
-                  x
-                </button>
-              </div>
-            </li>
-          ))}
+          {filtered.map((item) => {
+            const isSecret = looksLikeSecret(item.text)
+            const masked = maskSecrets && isSecret
+            return (
+              <li key={item.id} className="w-clip-row" data-pinned={item.pinned || undefined}>
+                <pre className="w-clip-text" data-masked={masked || undefined}>
+                  {masked ? '•••••••••••• (secret masked — click reveal secrets)' : item.text}
+                </pre>
+                <div className="w-clip-tools">
+                  <button type="button" className="w-clip-btn" onClick={() => void copyBack(item)}>
+                    {copiedId === item.id ? 'copied' : 'copy'}
+                  </button>
+                  <button type="button" className="w-clip-btn" onClick={() => togglePin(item.id)}>
+                    {item.pinned ? 'unpin' : 'pin'}
+                  </button>
+                  <button type="button" className="w-clip-btn" onClick={() => removeEntry(item.id)}>
+                    x
+                  </button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

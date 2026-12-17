@@ -61,16 +61,6 @@ const PROVIDER_CATALOG = [
     suggested_models: [],
   },
   {
-    id: 'gemini',
-    label: 'google gemini',
-    protocol: 'gemini',
-    kind: 'cloud',
-    default_base_url: 'https://generativelanguage.googleapis.com',
-    default_model: 'gemini-4-hydrogen',
-    requires_api_key: true,
-    suggested_models: ['gemini-4-hydrogen', 'gemini-2.5-flash'],
-  },
-  {
     id: 'ollama',
     label: 'ollama (local)',
     protocol: 'ollama',
@@ -87,6 +77,26 @@ const PROVIDER_CATALOG = [
     kind: 'local',
     default_base_url: 'http://127.0.0.1:1234/v1',
     default_model: 'local-model',
+    requires_api_key: false,
+    suggested_models: [],
+  },
+  {
+    id: 'llamacpp',
+    label: 'llama.cpp server (local)',
+    protocol: 'openai',
+    kind: 'local',
+    default_base_url: 'http://127.0.0.1:8080/v1',
+    default_model: 'local-model',
+    requires_api_key: false,
+    suggested_models: [],
+  },
+  {
+    id: 'vllm',
+    label: 'vllm (local)',
+    protocol: 'openai',
+    kind: 'local',
+    default_base_url: 'http://127.0.0.1:8001/v1',
+    default_model: 'default',
     requires_api_key: false,
     suggested_models: [],
   },
@@ -109,6 +119,76 @@ const PROVIDER_CATALOG = [
     default_model: 'claude-3-5-haiku-latest',
     requires_api_key: true,
     suggested_models: ['claude-3-5-haiku-latest', 'claude-3-7-sonnet-latest'],
+  },
+  {
+    id: 'gemini',
+    label: 'google gemini',
+    protocol: 'gemini',
+    kind: 'cloud',
+    default_base_url: 'https://generativelanguage.googleapis.com',
+    default_model: 'gemini-4-hydrogen',
+    requires_api_key: true,
+    suggested_models: ['gemini-4-hydrogen', 'gemini-2.5-flash'],
+  },
+  {
+    id: 'openrouter',
+    label: 'openrouter',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://openrouter.ai/api/v1',
+    default_model: 'openai/gpt-4o-mini',
+    requires_api_key: true,
+    suggested_models: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'google/gemini-2.5-flash'],
+  },
+  {
+    id: 'groq',
+    label: 'groq',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://api.groq.com/openai/v1',
+    default_model: 'llama-3.3-70b-versatile',
+    requires_api_key: true,
+    suggested_models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+  },
+  {
+    id: 'deepseek',
+    label: 'deepseek',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://api.deepseek.com/v1',
+    default_model: 'deepseek-chat',
+    requires_api_key: true,
+    suggested_models: ['deepseek-chat', 'deepseek-reasoner'],
+  },
+  {
+    id: 'mistral',
+    label: 'mistral',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://api.mistral.ai/v1',
+    default_model: 'mistral-small-latest',
+    requires_api_key: true,
+    suggested_models: ['mistral-small-latest', 'mistral-large-latest'],
+  },
+  {
+    id: 'together',
+    label: 'together ai',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://api.together.xyz/v1',
+    default_model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
+    requires_api_key: true,
+    suggested_models: ['meta-llama/Llama-3.3-70B-Instruct-Turbo', 'Qwen/Qwen2.5-72B-Instruct-Turbo'],
+  },
+  {
+    id: 'xai',
+    label: 'xai (grok)',
+    protocol: 'openai',
+    kind: 'cloud',
+    default_base_url: 'https://api.x.ai/v1',
+    default_model: 'grok-3-mini',
+    requires_api_key: true,
+    suggested_models: ['grok-3-mini', 'grok-3'],
   },
   {
     id: 'custom',
@@ -155,6 +235,56 @@ function resolveSafeFilePath(root: string, relPath: string): string {
     throw new Error('Path escapes approved workspace root')
   }
   return target
+}
+
+function mimeForFile(filePath: string): string {
+  const ext = path.extname(filePath).toLowerCase()
+  switch (ext) {
+    case '.png':
+      return 'image/png'
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg'
+    case '.gif':
+      return 'image/gif'
+    case '.webp':
+      return 'image/webp'
+    case '.svg':
+      return 'image/svg+xml'
+    case '.mp4':
+      return 'video/mp4'
+    case '.webm':
+      return 'video/webm'
+    case '.mov':
+      return 'video/quicktime'
+    case '.wav':
+      return 'audio/wav'
+    case '.mp3':
+      return 'audio/mpeg'
+    case '.ogg':
+      return 'audio/ogg'
+    case '.m4a':
+      return 'audio/mp4'
+    case '.pdf':
+      return 'application/pdf'
+    case '.json':
+      return 'application/json; charset=utf-8'
+    case '.md':
+      return 'text/markdown; charset=utf-8'
+    case '.csv':
+      return 'text/csv; charset=utf-8'
+    case '.xml':
+      return 'application/xml; charset=utf-8'
+    case '.txt':
+    case '.ts':
+    case '.tsx':
+    case '.js':
+    case '.css':
+    case '.html':
+      return 'text/plain; charset=utf-8'
+    default:
+      return 'application/octet-stream'
+  }
 }
 
 function listTree(root: string, currentRel = ''): Array<{ name: string; path: string; kind: 'dir' | 'file'; size: number; modified_at: string }> {
@@ -352,6 +482,147 @@ async function startServer() {
       publish(run.session_id, 'agent.state', { state: 'acting' }, run.run_id)
       await dispatchUiCommand(run.session_id, run.run_id, 'open_all_apps', null)
       completeRun(run, 'Opened all 27 apps across Desktops 1, 2, and 3 (Main, Workspace, Agents & Lab).')
+      return
+    }
+
+    if (
+      plan.intent === 'toggle_floating' ||
+      plan.intent === 'toggle_pin' ||
+      plan.intent === 'grow_app' ||
+      plan.intent === 'shrink_app' ||
+      plan.intent === 'center_app' ||
+      plan.intent === 'reset_size_app'
+    ) {
+      const uiMap: Record<string, string> = {
+        toggle_floating: 'toggle_floating',
+        toggle_pin: 'toggle_pin',
+        grow_app: 'grow',
+        shrink_app: 'shrink',
+        center_app: 'center',
+        reset_size_app: 'reset_size',
+      }
+      store.touchTool('tidy_desktop')
+      publish(run.session_id, 'agent.state', { state: 'acting' }, run.run_id)
+      const ack = await dispatchUiCommand(run.session_id, run.run_id, uiMap[plan.intent], plan.app_id ?? null)
+      completeRun(run, String(ack.error || `${uiMap[plan.intent].replace('_', ' ')} applied.`))
+      return
+    }
+
+    if (
+      plan.intent === 'show_desktop' ||
+      plan.intent === 'hide_desktop' ||
+      plan.intent === 'undo_desk' ||
+      plan.intent === 'redo_desk' ||
+      plan.intent === 'close_all_apps'
+    ) {
+      const uiMap: Record<string, string> = {
+        show_desktop: 'show_desktop',
+        hide_desktop: 'hide_desktop',
+        undo_desk: 'undo',
+        redo_desk: 'redo',
+        close_all_apps: 'close_all',
+      }
+      store.touchTool('tidy_desktop')
+      publish(run.session_id, 'agent.state', { state: 'acting' }, run.run_id)
+      await dispatchUiCommand(run.session_id, run.run_id, uiMap[plan.intent], null)
+      completeRun(run, `Executed ${uiMap[plan.intent].replace('_', ' ')}.`)
+      return
+    }
+
+    if (
+      plan.intent === 'switch_workspace' ||
+      plan.intent === 'new_workspace' ||
+      plan.intent === 'next_workspace' ||
+      plan.intent === 'prev_workspace' ||
+      plan.intent === 'apply_template' ||
+      plan.intent === 'set_theme' ||
+      plan.intent === 'media_control' ||
+      plan.intent === 'timer_start'
+    ) {
+      publish(run.session_id, 'agent.state', { state: 'acting' }, run.run_id)
+      if (plan.intent === 'media_control') {
+        store.touchTool('media_control')
+        await dispatchUiCommand(run.session_id, run.run_id, 'media_control', 'music', {
+          media_action: plan.action,
+          ...(plan.track ? { track: plan.track } : {}),
+        })
+        completeRun(run, `Ambient music: ${plan.action}${plan.track ? ` (${plan.track})` : ''}.`)
+        return
+      }
+      if (plan.intent === 'timer_start') {
+        await dispatchUiCommand(run.session_id, run.run_id, 'timer_start', 'timer', {
+          minutes: plan.minutes,
+          ...(plan.label ? { label: plan.label } : {}),
+        })
+        completeRun(run, `Started ${plan.minutes}-minute timer${plan.label ? ` (${plan.label})` : ''}.`)
+        return
+      }
+      if (plan.intent === 'set_theme') {
+        await dispatchUiCommand(run.session_id, run.run_id, 'set_theme', null, { theme: plan.theme })
+        completeRun(run, `Theme switched to ${plan.theme}.`)
+        return
+      }
+      if (plan.intent === 'apply_template') {
+        await dispatchUiCommand(run.session_id, run.run_id, 'apply_template', null, { template: plan.template })
+        completeRun(run, `Applied ${plan.template} workspace layout.`)
+        return
+      }
+      if (plan.intent === 'switch_workspace') {
+        await dispatchUiCommand(run.session_id, run.run_id, 'switch_workspace', null, { page: plan.page })
+        completeRun(run, `Switched to workspace ${plan.page}.`)
+        return
+      }
+      if (plan.intent === 'new_workspace') {
+        await dispatchUiCommand(run.session_id, run.run_id, 'new_workspace', null, { ...(plan.name ? { name: plan.name } : {}) })
+        completeRun(run, `Created desktop${plan.name ? ` "${plan.name}"` : ''}.`)
+        return
+      }
+      await dispatchUiCommand(run.session_id, run.run_id, plan.intent, null)
+      completeRun(run, plan.intent === 'next_workspace' ? 'Moved to next desktop.' : 'Moved to previous desktop.')
+      return
+    }
+
+    if (plan.intent === 'device_scene') {
+      const devices = store.applyDeviceScene(plan.scene)
+      await dispatchUiCommand(run.session_id, run.run_id, 'open_app', 'devices')
+      completeRun(run, `Applied ${plan.scene} scene across ${devices.length} device(s).`)
+      return
+    }
+
+    if (plan.intent === 'calendar_create') {
+      if (maybeRequireApproval('calendar_schedule', `Schedule "${plan.title}" on ${plan.date}?`)) return
+      store.touchTool('calendar_schedule')
+      const event = store.addCalendarEvent({
+        title: plan.title,
+        date: plan.date,
+        start_time: plan.start_time,
+      })
+      store.addNotification({
+        title: 'Event scheduled',
+        body: `${event.title} (${event.date} ${event.start_time})`,
+        source: 'calendar',
+        level: 'info',
+      })
+      await dispatchUiCommand(run.session_id, run.run_id, 'open_app', 'calendar')
+      completeRun(run, `Scheduled "${event.title}" on ${event.date} at ${event.start_time}.`)
+      return
+    }
+
+    if (plan.intent === 'mail_send') {
+      const msg = store.sendMail({
+        to: plan.to,
+        subject: plan.subject,
+        body: plan.body || `Sent from Nexus assistant regarding ${plan.subject}.`,
+      })
+      await dispatchUiCommand(run.session_id, run.run_id, 'open_app', 'mail')
+      completeRun(run, `Sent mail "${msg.subject}" to ${msg.to}.`)
+      return
+    }
+
+    if (plan.intent === 'proactive_scan') {
+      const result = store.runProactiveScan()
+      await dispatchUiCommand(run.session_id, run.run_id, 'open_app', 'notifications')
+      completeRun(run, `Proactive scan complete (${result.created.length} new notice(s)).`)
       return
     }
 
@@ -627,18 +898,22 @@ async function startServer() {
       return apiError(res, 409, 'CONFLICT', `run ${run.run_id} is ${run.status}, nothing to resume`)
     }
     const answer = req.body?.resume
+    const interruptKind = run.interrupt.kind
+    const isDeclineToken =
+      answer === false ||
+      (typeof answer === 'string' &&
+        ['no', 'n', 'cancel', 'decline', 'reject', 'false', 'stop'].includes(answer.trim().toLowerCase()))
     const approved =
-      answer === true ||
-      (typeof answer === 'string' && ['yes', 'y', 'approve', 'approved', 'confirm', 'ok', 'true'].includes(answer.trim().toLowerCase()))
+      interruptKind === 'clarify'
+        ? !isDeclineToken && (answer === true || (typeof answer === 'string' && answer.trim().length > 0))
+        : answer === true ||
+          (typeof answer === 'string' &&
+            ['yes', 'y', 'approve', 'approved', 'confirm', 'ok', 'true'].includes(answer.trim().toLowerCase()))
 
     const plan = run.pending_plan
     run.interrupt = null
     run.pending_plan = undefined
     run.pending_tool = undefined
-
-    if (run.interrupt === null && !approved && typeof answer !== 'string') {
-      run.status = 'cancelled'
-    }
 
     if (!approved) {
       run.status = 'cancelled'
@@ -661,7 +936,12 @@ async function startServer() {
 
     void (async () => {
       try {
-        if (plan) {
+        if (interruptKind === 'clarify' && typeof answer === 'string' && answer.trim()) {
+          const memories = store.searchMemories(answer.trim(), 'ALL', 4)
+          const summary = memories.map((m) => `[${m.tier}] ${m.title}: ${m.content}`).join(' | ')
+          const { plan: nextPlan } = await planWithConfiguredModel(answer.trim(), store, summary)
+          await executePlan(run, nextPlan, true)
+        } else if (plan) {
           await executePlan(run, plan, true)
         } else if (typeof answer === 'string' && answer.trim()) {
           const { plan: nextPlan } = await planWithConfiguredModel(answer.trim(), store, '')
@@ -687,6 +967,11 @@ async function startServer() {
     run.updated_at = new Date().toISOString()
     const sup = roster.get(`supervisor:${run.run_id}`)
     if (sup) upsertAgent({ ...sup, status: 'done', last_activity: 'cancelled', updated_at: run.updated_at })
+    for (const worker of roster.values()) {
+      if (worker.owner_run_id === run.run_id && worker.role !== 'supervisor' && !['done', 'error'].includes(worker.status)) {
+        upsertAgent({ ...worker, status: 'done', last_activity: 'cancelled', updated_at: run.updated_at })
+      }
+    }
     publish(run.session_id, 'agent.state', { state: 'idle' }, run.run_id)
     publish(run.session_id, 'run.completed', { status: 'cancelled' }, run.run_id)
     const { pending_plan: _p, pending_tool: _t, text: _tx, ...view } = run
@@ -713,21 +998,44 @@ async function startServer() {
     const run = runs.get(agent.owner_run_id)
     if (!run) return apiError(res, 404, 'NOT_FOUND', `owner run ${agent.owner_run_id} not found`)
 
+    const nowTs = new Date().toISOString()
     if (verb === 'pause' && agent.status === 'running') {
-      run.status = 'paused'
-      upsertAgent({ ...agent, status: 'paused', last_activity: 'paused by user', updated_at: new Date().toISOString() })
+      if (agent.role === 'supervisor') run.status = 'paused'
+      upsertAgent({ ...agent, status: 'paused', last_activity: 'paused by user', updated_at: nowTs })
     } else if (verb === 'resume' && agent.status === 'paused') {
       run.status = 'running'
-      upsertAgent({ ...agent, status: 'running', last_activity: 'resumed by user', updated_at: new Date().toISOString() })
+      upsertAgent({ ...agent, status: 'running', last_activity: 'resumed by user', updated_at: nowTs })
+      if (agent.role === 'supervisor' && run.pending_plan) {
+        const pending = run.pending_plan
+        run.pending_plan = undefined
+        void executePlan(run, pending, true)
+      }
+    } else if (verb === 'run_now' && agent.status === 'idle') {
+      run.status = 'running'
+      upsertAgent({ ...agent, status: 'running', last_activity: 'started by user', updated_at: nowTs })
+      const memories = store.searchMemories(run.text, 'ALL', 4)
+      const summary = memories.map((m) => `[${m.tier}] ${m.title}: ${m.content}`).join(' | ')
+      void planWithConfiguredModel(run.text, store, summary).then(({ plan }) => executePlan(run, plan, true))
     } else if (verb === 'cancel' && ['running', 'waiting', 'paused', 'idle'].includes(agent.status)) {
-      run.status = 'cancelled'
-      upsertAgent({ ...agent, status: 'done', last_activity: 'cancelled', updated_at: new Date().toISOString() })
-      publish(run.session_id, 'agent.state', { state: 'idle' }, run.run_id)
-      publish(run.session_id, 'run.completed', { status: 'cancelled' }, run.run_id)
+      if (agent.role === 'supervisor') {
+        run.status = 'cancelled'
+        upsertAgent({ ...agent, status: 'done', last_activity: 'cancelled', updated_at: nowTs })
+        for (const worker of roster.values()) {
+          if (worker.owner_run_id === run.run_id && worker.role !== 'supervisor' && !['done', 'error'].includes(worker.status)) {
+            upsertAgent({ ...worker, status: 'done', last_activity: 'cancelled', updated_at: nowTs })
+          }
+        }
+        publish(run.session_id, 'agent.state', { state: 'idle' }, run.run_id)
+        publish(run.session_id, 'run.completed', { status: 'cancelled' }, run.run_id)
+      } else {
+        upsertAgent({ ...agent, status: 'done', last_activity: 'cancelled by user', updated_at: nowTs })
+      }
     } else if (verb === 'retry' && agent.status === 'error') {
       run.status = 'running'
-      upsertAgent({ ...agent, status: 'running', last_activity: 'retrying', updated_at: new Date().toISOString() })
-      void planWithConfiguredModel(run.text, store, '').then(({ plan }) => executePlan(run, plan, true))
+      upsertAgent({ ...agent, status: 'running', last_activity: 'retrying', updated_at: nowTs })
+      const memories = store.searchMemories(run.text, 'ALL', 4)
+      const summary = memories.map((m) => `[${m.tier}] ${m.title}: ${m.content}`).join(' | ')
+      void planWithConfiguredModel(run.text, store, summary).then(({ plan }) => executePlan(run, plan, true))
     } else {
       return apiError(res, 409, 'CONFLICT', `cannot ${verb} agent ${agentId} while ${agent.status}`)
     }
@@ -771,13 +1079,27 @@ async function startServer() {
     const baseUrl = String(req.query.base_url || '')
     const spec = PROVIDER_CATALOG.find((p) => p.id === provider)
     if (!spec || spec.protocol === 'none') return res.json({ provider, models: [] })
+    const target = (baseUrl || spec.default_base_url).replace(/\/$/, '')
     if (spec.protocol === 'ollama') {
       try {
-        const target = (baseUrl || spec.default_base_url).replace(/\/$/, '')
         const r = await fetch(`${target}/api/tags`, { signal: AbortSignal.timeout(2500) })
         if (r.ok) {
           const data = (await r.json()) as { models?: Array<{ name?: string }> }
           const names = (data.models ?? []).map((m) => m.name).filter((n): n is string => Boolean(n))
+          if (names.length > 0) return res.json({ provider, models: names })
+        }
+      } catch {
+        // fallback to suggested models
+      }
+    } else if (spec.protocol === 'openai') {
+      try {
+        const storedKey = store.getState().settings.model_api_key?.trim()
+        const headers: Record<string, string> = {}
+        if (storedKey) headers.authorization = `Bearer ${storedKey}`
+        const r = await fetch(`${target}/models`, { headers, signal: AbortSignal.timeout(2500) })
+        if (r.ok) {
+          const data = (await r.json()) as { data?: Array<{ id?: string }> }
+          const names = (data.data ?? []).map((m) => m.id).filter((n): n is string => Boolean(n)).slice(0, 40)
           if (names.length > 0) return res.json({ provider, models: names })
         }
       } catch {
@@ -895,6 +1217,24 @@ async function startServer() {
     }
   })
 
+  v1.get('/files/raw', (req, res) => {
+    const root = store.getState().settings.artifact_root
+    const rel = String(req.query.path || '')
+    if (!rel) return apiError(res, 400, 'INVALID_INPUT', 'path query param required')
+    try {
+      store.touchTool('document_read')
+      const target = resolveSafeFilePath(root, rel)
+      if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+        return apiError(res, 404, 'NOT_FOUND', `file ${rel} not found`)
+      }
+      res.setHeader('Content-Type', mimeForFile(target))
+      res.setHeader('Cache-Control', 'no-store')
+      res.sendFile(target)
+    } catch (err) {
+      return apiError(res, 400, 'INVALID_INPUT', err instanceof Error ? err.message : 'Unable to stream file')
+    }
+  })
+
   v1.put('/files/content', (req, res) => {
     const root = store.getState().settings.artifact_root
     const rel = String(req.body?.path || '').trim()
@@ -917,11 +1257,37 @@ async function startServer() {
     const rel = String(req.body?.path || '').trim()
     if (!rel) return apiError(res, 400, 'INVALID_INPUT', 'path is required')
     try {
+      store.touchTool('file_control')
       const target = resolveSafeFilePath(root, rel)
       fs.mkdirSync(target, { recursive: true })
       res.json({ created: true, path: rel })
     } catch (err) {
       return apiError(res, 400, 'INVALID_INPUT', err instanceof Error ? err.message : 'Unable to create folder')
+    }
+  })
+
+  v1.patch('/files/rename', (req, res) => {
+    const root = store.getState().settings.artifact_root
+    const fromRel = String(req.body?.from || '').trim()
+    const toRel = String(req.body?.to || '').trim()
+    if (!fromRel || !toRel) {
+      return apiError(res, 400, 'INVALID_INPUT', 'from and to are required')
+    }
+    try {
+      store.touchTool('file_control')
+      const fromTarget = resolveSafeFilePath(root, fromRel)
+      const toTarget = resolveSafeFilePath(root, toRel)
+      if (!fs.existsSync(fromTarget)) {
+        return apiError(res, 404, 'NOT_FOUND', `path ${fromRel} not found`)
+      }
+      if (fromTarget !== toTarget && fs.existsSync(toTarget)) {
+        return apiError(res, 409, 'CONFLICT', `destination ${toRel} already exists`)
+      }
+      fs.mkdirSync(path.dirname(toTarget), { recursive: true })
+      fs.renameSync(fromTarget, toTarget)
+      res.json({ renamed: true, from: fromRel, to: toRel, name: path.basename(toTarget) })
+    } catch (err) {
+      return apiError(res, 400, 'INVALID_INPUT', err instanceof Error ? err.message : 'Unable to rename path')
     }
   })
 
@@ -940,6 +1306,25 @@ async function startServer() {
     }
   })
 
+  const serializeMemory = <T extends { memory_id: string; status: string }>(m: T) => ({
+    ...m,
+    id: m.memory_id,
+    forgotten: m.status === 'forgotten',
+  })
+
+  const serializeProposal = <T extends { proposal_id: string }>(p: T) => ({
+    ...p,
+    id: p.proposal_id,
+  })
+
+  const serializeMemoryEvent = <T extends { event_id: string; action: string; detail: string; ts: string }>(ev: T) => ({
+    ...ev,
+    id: ev.event_id,
+    kind: ev.action,
+    summary: ev.detail,
+    created_at: ev.ts,
+  })
+
   // Memory Manager API (#93–#101)
   v1.get('/memory/stats', (_req, res) => {
     res.json({ stats: store.memoryStats() })
@@ -950,30 +1335,33 @@ async function startServer() {
     const tier = typeof req.query.tier === 'string' ? req.query.tier : 'ALL'
     const limit = Number(req.query.limit || 50)
     store.touchTool('memory_lookup')
-    res.json({ items: store.searchMemories(q, tier, limit) })
+    res.json({ items: store.searchMemories(q, tier, limit).map(serializeMemory) })
   })
 
   v1.get('/memory/proposals', (_req, res) => {
-    res.json({ proposals: store.getState().memory_proposals })
+    res.json({ proposals: store.getState().memory_proposals.map(serializeProposal) })
   })
 
   v1.post('/memory/proposals', (req, res) => {
     const { title, content, tier, kind, sensitivity } = req.body ?? {}
     if (!title || !content) return apiError(res, 400, 'INVALID_INPUT', 'title and content are required')
     const proposal = store.proposeMemory({ title, content, tier, kind, sensitivity })
-    res.status(201).json({ proposal })
+    res.status(201).json({ proposal: serializeProposal(proposal) })
   })
 
   v1.post('/memory/proposals/:id/approve', (req, res) => {
     const result = store.reviewProposal(String(req.params.id), true)
     if (!result) return apiError(res, 404, 'NOT_FOUND', 'proposal not found')
-    res.json(result)
+    res.json({
+      proposal: serializeProposal(result.proposal),
+      ...(result.memory ? { memory: serializeMemory(result.memory) } : {}),
+    })
   })
 
   v1.post('/memory/proposals/:id/reject', (req, res) => {
     const result = store.reviewProposal(String(req.params.id), false)
     if (!result) return apiError(res, 404, 'NOT_FOUND', 'proposal not found')
-    res.json(result)
+    res.json({ proposal: serializeProposal(result.proposal) })
   })
 
   v1.get('/memory/identity', (_req, res) => {
@@ -998,7 +1386,7 @@ async function startServer() {
       pending_proposals: s.pending_proposals,
       repair_queue_size: 0,
       last_rebuild_at: s.last_rebuild_at,
-      recent_events: store.getState().memory_events.slice(0, 20),
+      recent_events: store.getState().memory_events.slice(0, 20).map(serializeMemoryEvent),
     })
   })
 
@@ -1009,9 +1397,9 @@ async function startServer() {
   v1.get('/memory/export', (_req, res) => {
     res.json({
       exported_at: new Date().toISOString(),
-      memories: store.getState().memories,
+      memories: store.getState().memories.map(serializeMemory),
       identity_fields: store.getState().identity_fields,
-      proposals: store.getState().memory_proposals,
+      proposals: store.getState().memory_proposals.map(serializeProposal),
     })
   })
 
@@ -1028,7 +1416,7 @@ async function startServer() {
           reason: 'imported via memory/import',
         }),
       )
-    res.status(201).json({ imported_proposals: created.length, proposals: created })
+    res.status(201).json({ imported_proposals: created.length, proposals: created.map(serializeProposal) })
   })
 
   v1.post('/memory', (req, res) => {
@@ -1038,25 +1426,25 @@ async function startServer() {
     }
     store.touchTool('memory_save')
     const item = store.createMemory({ title, content, tier, kind, pinned, sensitivity })
-    res.status(201).json({ item })
+    res.status(201).json({ item: serializeMemory(item) })
   })
 
   v1.get('/memory/:memory_id', (req, res) => {
     const item = store.getMemory(String(req.params.memory_id))
     if (!item) return apiError(res, 404, 'NOT_FOUND', 'memory not found')
-    res.json({ item })
+    res.json({ item: serializeMemory(item) })
   })
 
   v1.patch('/memory/:memory_id', (req, res) => {
     const item = store.patchMemory(String(req.params.memory_id), req.body ?? {})
     if (!item) return apiError(res, 404, 'NOT_FOUND', 'memory not found')
-    res.json({ item })
+    res.json({ item: serializeMemory(item) })
   })
 
   v1.post('/memory/:memory_id/forget', (req, res) => {
     const item = store.forgetMemory(String(req.params.memory_id))
     if (!item) return apiError(res, 404, 'NOT_FOUND', 'memory not found')
-    res.json({ item })
+    res.json({ item: serializeMemory(item) })
   })
 
   // Weather (#63)

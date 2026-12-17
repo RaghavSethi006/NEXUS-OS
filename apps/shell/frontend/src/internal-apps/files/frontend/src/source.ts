@@ -48,6 +48,7 @@ export interface FileSource {
   readText(path: string): Promise<string>
   writeText?(path: string, content: string): Promise<void>
   mkdir?(path: string): Promise<void>
+  rename?(fromPath: string, toPath: string): Promise<void>
   remove?(path: string): Promise<void>
   /** A URL the webview can load (asset protocol or an inline data URI). */
   assetUrl(path: string): string
@@ -337,6 +338,17 @@ export function serverFileSource(): FileSource {
       if (!res.ok) throw new Error(`mkdir failed (HTTP ${res.status})`)
     },
 
+    async rename(fromPath, toPath) {
+      const from = serverRelPath(fromPath)
+      const to = serverRelPath(toPath)
+      const res = await fetch(`${base()}/rename`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ from, to }),
+      })
+      if (!res.ok) throw new Error(`rename failed (HTTP ${res.status})`)
+    },
+
     async remove(filePath) {
       const rel = serverRelPath(filePath)
       const res = await fetch(`${base()}?path=${encodeURIComponent(rel)}`, { method: 'DELETE' })
@@ -344,7 +356,12 @@ export function serverFileSource(): FileSource {
     },
 
     assetUrl(filePath) {
-      return filePath.startsWith('fixture://') ? fixtureSource.assetUrl(filePath) : ''
+      if (filePath.startsWith('fixture://')) return fixtureSource.assetUrl(filePath)
+      if (filePath.startsWith(SERVER_ROOT)) {
+        const rel = serverRelPath(filePath)
+        return `${base()}/raw?path=${encodeURIComponent(rel)}`
+      }
+      return ''
     },
 
     async openPath() {

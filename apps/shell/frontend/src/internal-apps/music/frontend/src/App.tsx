@@ -3,6 +3,7 @@ import { AsciiMeter, Badge, Button } from '@/ui'
 import { sizeDims } from '@/wm/layout'
 import type { AppProps } from '@/apps/types'
 import { getShellPreferences, setMasterVolume, subscribeShellPreferences } from '@/shell/preferences'
+import { subscribeMediaCommand, type MediaCommand } from '@/shell/events/bus'
 import './music.css'
 
 export interface FocusTrack {
@@ -147,6 +148,43 @@ export function MusicApp({ size, mode }: AppProps) {
     setTrackIndex(index)
     if (playing) startEngine(TRACKS[index])
   }
+
+  const commandHandlerRef = useRef<(cmd: MediaCommand) => void>(() => {})
+  commandHandlerRef.current = (cmd) => {
+    const requestedIdx = cmd.track ? TRACKS.findIndex((t) => t.id === cmd.track || t.mode === cmd.track) : -1
+    if (requestedIdx >= 0) {
+      setTrackIndex(requestedIdx)
+    }
+    const targetTrack = requestedIdx >= 0 ? TRACKS[requestedIdx] : track
+    switch (cmd.action) {
+      case 'play':
+        startEngine(targetTrack)
+        break
+      case 'pause':
+        stopEngine()
+        break
+      case 'toggle':
+        if (playing) stopEngine()
+        else startEngine(targetTrack)
+        break
+      case 'next': {
+        const nextIdx = (trackIndex + 1) % TRACKS.length
+        setTrackIndex(nextIdx)
+        if (playing) startEngine(TRACKS[nextIdx])
+        break
+      }
+      case 'prev': {
+        const prevIdx = (trackIndex - 1 + TRACKS.length) % TRACKS.length
+        setTrackIndex(prevIdx)
+        if (playing) startEngine(TRACKS[prevIdx])
+        break
+      }
+    }
+  }
+
+  useEffect(() => {
+    return subscribeMediaCommand((cmd) => commandHandlerRef.current(cmd))
+  }, [])
 
   if (tiny) {
     return (

@@ -37,6 +37,10 @@ export type Command =
   | { type: 'togglePin'; appId: AppId }
   | { type: 'applyTemplate'; name: string }
   | { type: 'openAllApps' }
+  | { type: 'switchWorkspace'; page: number }
+  | { type: 'newWorkspace'; name?: string }
+  | { type: 'nextWorkspace' }
+  | { type: 'prevWorkspace' }
 
 const has = (text: string, words: string[]) => words.some((w) => new RegExp(`\\b${w}\\b`).test(text))
 const includes = (text: string, phrases: string[]) => phrases.some((p) => text.includes(p))
@@ -124,6 +128,17 @@ export function parseCommand(input: string): Command {
   if (text === 'redo' || includes(text, ['redo layout', 'redo window'])) return { type: 'redo' }
   const tplMatch = /^(?:apply\s+template|load\s+template|template)\s+(.+)$/i.exec(text)
   if (tplMatch) return { type: 'applyTemplate', name: tplMatch[1].trim() }
+
+  const wsMatch = /^(?:switch\s+to\s+|go\s+to\s+|open\s+)?(?:desktop|workspace|page)\s+(\d)\b/i.exec(text)
+  if (wsMatch) return { type: 'switchWorkspace', page: Number(wsMatch[1]) }
+  if (/^(?:new|create|add)\s+(?:desktop|workspace|page)(?:\s+(.+))?$/i.test(text)) {
+    const nameMatch = /^(?:new|create|add)\s+(?:desktop|workspace|page)(?:\s+(.+))?$/i.exec(text)
+    return { type: 'newWorkspace', name: nameMatch?.[1]?.trim() }
+  }
+  if (includes(text, ['next desktop', 'next workspace', 'next page'])) return { type: 'nextWorkspace' }
+  if (includes(text, ['previous desktop', 'prev desktop', 'previous workspace', 'prev workspace', 'previous page'])) {
+    return { type: 'prevWorkspace' }
+  }
 
   if (appId && size && has(text, ['make', 'resize', 'set', 'bigger', 'smaller', 'larger', 'grow', 'shrink', 'expand']))
     return { type: 'resize', appId, size }

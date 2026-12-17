@@ -39,6 +39,29 @@
   margin-top: var(--s-xs);
 }
 
+.w-settings-compact .nx-settings-column {
+  gap: var(--s-xs);
+}
+
+.w-settings-compact .nx-settings-rows {
+  gap: var(--s-xs);
+}
+
+.w-settings-compact .w-settings-themes {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2px var(--s-xs);
+}
+
+.w-settings-compact .w-settings-themes .nx-mark {
+  padding: 2px 4px;
+  gap: 4px;
+}
+
+.w-settings-compact .w-settings-expand {
+  margin-top: 2px;
+}
+
 .w-settings-spaces {
   display: flex;
   flex-direction: column;
@@ -154,7 +177,7 @@
 .w-settings-key-error {
   font-family: var(--mono);
   font-size: var(--fs-micro);
-  color: var(--ink-3);
+  color: var(--accent);
 }
 
 .w-settings-search {

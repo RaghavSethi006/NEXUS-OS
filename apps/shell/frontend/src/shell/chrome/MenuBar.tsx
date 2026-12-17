@@ -4,6 +4,8 @@ import { AgentStatus } from '@/ui'
 import { useDesktop } from '@/wm/desktopStore'
 import { useAgent } from '../agent/agentStore'
 import { engineBaseUrl } from '../engineConfig'
+import { subscribeDataChanged } from '../events/bus'
+import { comboLabel, createKeybindings, subscribeKeybindings } from '@/keybindings'
 import { getShellPreferences, subscribeShellPreferences } from '../preferences'
 import { AnchorPicker } from './AnchorPicker'
 import { MicButton } from './MicButton'
@@ -39,6 +41,14 @@ export function MenuBar({
   const { theme } = useTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
 
+  const [spotLabel, setSpotLabel] = useState(() => comboLabel(createKeybindings().comboFor('spotlight')))
+
+  useEffect(() => {
+    return subscribeKeybindings(() => {
+      setSpotLabel(comboLabel(createKeybindings().comboFor('spotlight')))
+    })
+  }, [])
+
   return (
     <header className="nx-menubar nx-glass">
       <div className="nx-menubar-group">
@@ -61,8 +71,7 @@ export function MenuBar({
           onClick={(e) => onAsk(e.currentTarget)}
           aria-keyshortcuts={IS_MAC ? 'Meta+K' : 'Control+K'}
         >
-          <kbd>{MOD}</kbd>
-          <kbd>K</kbd>ask
+          <kbd>{spotLabel}</kbd>ask
         </button>
         <button
           type="button"
@@ -101,9 +110,11 @@ function NotificationBell() {
     }
     void poll()
     const id = window.setInterval(() => void poll(), 10_000)
+    const unsub = subscribeDataChanged('notifications', () => void poll())
     return () => {
       alive = false
       window.clearInterval(id)
+      unsub()
     }
   }, [])
 

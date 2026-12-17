@@ -15,12 +15,12 @@ it('uses the approved run page, including its continuation, without a second sea
   ]
   const fetchImpl = vi.fn<typeof fetch>(async () => Response.json(responses.shift()))
   const client = createEngineClient({ baseUrl: '', fetchImpl })
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
-  const page = await agentSearch('eggs', () => true, client)
+  const onConfirm = vi.fn(async () => true)
+  const page = await agentSearch('eggs', () => true, client, onConfirm)
   expect(page.cursor).toBe('next-page')
   expect(page.notice).toBe('Provider warning')
   expect(page.results[0].url).toBe('https://example.org/eggs')
-  expect(window.confirm).toHaveBeenCalledWith('Search for eggs?')
+  expect(onConfirm).toHaveBeenCalledWith('Search for eggs?')
   expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
     '/api/v1/agent/runs', '/api/v1/agent/runs/run', '/api/v1/agent/runs/run/resume', '/api/v1/agent/runs/run',
   ])

@@ -2,7 +2,7 @@
   "settings": {
     "model_provider": "gemini",
     "model_name": "gemini-4-hydrogen",
-    "model_base_url": "https://generativelanguage.googleapis.com",
+    "model_base_url": "http://127.0.0.1:11434",
     "model_timeout_seconds": 30,
     "model_api_key": "",
     "artifact_root": "/app/applet/.nexus-data/artifacts",
@@ -46,7 +46,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": "2026-12-17T05:24:01.387Z"
+      "last_used_at": "2026-12-17T18:38:07.025Z"
     },
     {
       "tool_id": "memory_lookup",
@@ -61,7 +61,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": "2026-12-17T04:48:14.832Z"
+      "last_used_at": "2026-12-17T18:38:04.872Z"
     },
     {
       "tool_id": "memory_save",
@@ -181,7 +181,7 @@
       "base_policy": "approval_required",
       "policy_locked": true,
       "require_approval": false,
-      "last_used_at": null
+      "last_used_at": "2026-12-17T18:36:33.784Z"
     },
     {
       "tool_id": "tidy_desktop",
@@ -226,7 +226,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": null
+      "last_used_at": "2026-12-17T18:36:28.099Z"
     },
     {
       "tool_id": "calendar_schedule",
@@ -295,13 +295,13 @@
       "name": "Default",
       "layout": {
         "version": 1,
-        "savedAt": "2026-12-17T05:15:55.767Z",
+        "savedAt": "2026-12-17T18:39:41.094Z",
         "session": {
           "pages": {
             "desktop-1": {
               "instances": [
                 {
-                  "id": "clock-mxr3w37a1",
+                  "id": "clock-mxrwgy6m1",
                   "appId": "clock",
                   "size": "2x2",
                   "col": 0,
@@ -309,7 +309,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "browser-mxr3w37a2",
+                  "id": "browser-mxrwgy6m2",
                   "appId": "browser",
                   "size": "2x2",
                   "col": 2,
@@ -317,7 +317,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "notes-mxr3w37a3",
+                  "id": "notes-mxrwgy6m3",
                   "appId": "notes",
                   "size": "2x1",
                   "col": 4,
@@ -325,7 +325,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "gallery-mxr3w37a4",
+                  "id": "gallery-mxrwgy6m4",
                   "appId": "gallery",
                   "size": "1x2",
                   "col": 4,
@@ -333,7 +333,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "timer-mxr3w37a5",
+                  "id": "timer-mxrwgy6m5",
                   "appId": "timer",
                   "size": "1x1",
                   "col": 5,
@@ -341,7 +341,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "wm-mxr3w37a6",
+                  "id": "wm-mxrwgy6m6",
                   "appId": "wm",
                   "size": "2x1",
                   "col": 0,
@@ -349,7 +349,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "files-mxr3w37a7",
+                  "id": "files-mxrwgy6m7",
                   "appId": "files",
                   "size": "2x1",
                   "col": 2,
@@ -357,7 +357,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "monitor-mxr3w37a8",
+                  "id": "monitor-mxrwgy6m8",
                   "appId": "monitor",
                   "size": "1x1",
                   "col": 5,
@@ -365,7 +365,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "calendar-mxr3w37a9",
+                  "id": "calendar-mxrwgy6m9",
                   "appId": "calendar",
                   "size": "2x1",
                   "col": 0,
@@ -373,7 +373,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "settings-mxr3w37a10",
+                  "id": "settings-mxrwgy6m10",
                   "appId": "settings",
                   "size": "1x1",
                   "col": 2,
@@ -381,29 +381,29 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "terminal-mxr3w37a11",
+                  "id": "terminal-mxrwgy6m11",
                   "appId": "terminal",
                   "size": "2x1",
                   "col": 3,
                   "row": 3,
                   "mode": "widget"
+                },
+                {
+                  "id": "memory-mxrwh68124",
+                  "appId": "memory",
+                  "size": "2x2",
+                  "col": 0,
+                  "row": 0,
+                  "mode": "floating"
                 }
               ],
-              "focusedId": null
-            },
-            "desktop-mxr3w6xr-23": {
-              "instances": [],
-              "focusedId": null
-            },
-            "desktop-mxr3w769-24": {
-              "instances": [],
-              "focusedId": null
+              "focusedId": "calendar-mxrwgy6m9"
             }
           },
           "activePageId": "desktop-1",
           "instances": [
             {
-              "id": "clock-mxr3w37a1",
+              "id": "clock-mxrwgy6m1",
               "appId": "clock",
               "size": "2x2",
               "col": 0,
@@ -411,7 +411,7 @@
               "mode": "widget"
             },
             {
-              "id": "browser-mxr3w37a2",
+              "id": "browser-mxrwgy6m2",
               "appId": "browser",
               "size": "2x2",
               "col": 2,
@@ -419,7 +419,7 @@
               "mode": "widget"
             },
             {
-              "id": "notes-mxr3w37a3",
+              "id": "notes-mxrwgy6m3",
               "appId": "notes",
               "size": "2x1",
               "col": 4,
@@ -427,7 +427,7 @@
               "mode": "widget"
             },
             {
-              "id": "gallery-mxr3w37a4",
+              "id": "gallery-mxrwgy6m4",
               "appId": "gallery",
               "size": "1x2",
               "col": 4,
@@ -435,7 +435,7 @@
               "mode": "widget"
             },
             {
-              "id": "timer-mxr3w37a5",
+              "id": "timer-mxrwgy6m5",
               "appId": "timer",
               "size": "1x1",
               "col": 5,
@@ -443,7 +443,7 @@
               "mode": "widget"
             },
             {
-              "id": "wm-mxr3w37a6",
+              "id": "wm-mxrwgy6m6",
               "appId": "wm",
               "size": "2x1",
               "col": 0,
@@ -451,7 +451,7 @@
               "mode": "widget"
             },
             {
-              "id": "files-mxr3w37a7",
+              "id": "files-mxrwgy6m7",
               "appId": "files",
               "size": "2x1",
               "col": 2,
@@ -459,7 +459,7 @@
               "mode": "widget"
             },
             {
-              "id": "monitor-mxr3w37a8",
+              "id": "monitor-mxrwgy6m8",
               "appId": "monitor",
               "size": "1x1",
               "col": 5,
@@ -467,7 +467,7 @@
               "mode": "widget"
             },
             {
-              "id": "calendar-mxr3w37a9",
+              "id": "calendar-mxrwgy6m9",
               "appId": "calendar",
               "size": "2x1",
               "col": 0,
@@ -475,7 +475,7 @@
               "mode": "widget"
             },
             {
-              "id": "settings-mxr3w37a10",
+              "id": "settings-mxrwgy6m10",
               "appId": "settings",
               "size": "1x1",
               "col": 2,
@@ -483,24 +483,28 @@
               "mode": "widget"
             },
             {
-              "id": "terminal-mxr3w37a11",
+              "id": "terminal-mxrwgy6m11",
               "appId": "terminal",
               "size": "2x1",
               "col": 3,
               "row": 3,
               "mode": "widget"
+            },
+            {
+              "id": "memory-mxrwh68124",
+              "appId": "memory",
+              "size": "2x2",
+              "col": 0,
+              "row": 0,
+              "mode": "floating"
             }
           ],
-          "focusedId": null,
-          "stickyAppIds": [],
-          "pageNames": {
-            "desktop-mxr3w6xr-23": "Desktop 2",
-            "desktop-mxr3w769-24": "Desktop 3"
-          }
+          "focusedId": "calendar-mxrwgy6m9",
+          "stickyAppIds": []
         }
       },
       "created_at": "2026-12-03T23:24:15.637Z",
-      "updated_at": "2026-12-17T05:15:55.774Z"
+      "updated_at": "2026-12-17T18:39:35.400Z"
     }
   },
   "memories": [
@@ -651,6 +655,24 @@
   "last_index_rebuild_at": "2026-12-03T18:34:30.706Z",
   "reminders": [
     {
+      "id": "rem-50892d00",
+      "title": "finalize nexus release",
+      "due_at": "2026-12-17T17:00",
+      "priority": "normal",
+      "completed": false,
+      "notes": "",
+      "created_at": "2026-12-17T18:36:28.100Z"
+    },
+    {
+      "id": "rem-6fb20aac",
+      "title": "ship nexus v1",
+      "due_at": "2026-12-17T17:00",
+      "priority": "normal",
+      "completed": false,
+      "notes": "",
+      "created_at": "2026-12-17T18:34:02.754Z"
+    },
+    {
       "id": "rem-review-memory",
       "title": "Review pending memory proposals",
       "due_at": "2026-12-03T17:00",
@@ -682,6 +704,42 @@
     }
   ],
   "notifications": [
+    {
+      "id": "notif-d8157ac1",
+      "title": "Reminder due: finalize nexus release",
+      "body": "Scheduled for 2026-12-17T17:00",
+      "source": "proactive",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-17T18:36:45.774Z"
+    },
+    {
+      "id": "notif-41cf13a8",
+      "title": "Reminder scheduled",
+      "body": "finalize nexus release (due 2026-12-17T17:00)",
+      "source": "reminder",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-17T18:36:28.100Z"
+    },
+    {
+      "id": "notif-68a8ac09",
+      "title": "Reminder due: ship nexus v1",
+      "body": "Scheduled for 2026-12-17T17:00",
+      "source": "proactive",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-17T18:34:58.339Z"
+    },
+    {
+      "id": "notif-80955480",
+      "title": "Reminder scheduled",
+      "body": "ship nexus v1 (due 2026-12-17T17:00)",
+      "source": "reminder",
+      "level": "info",
+      "read": false,
+      "created_at": "2026-12-17T18:34:02.755Z"
+    },
     {
       "id": "notif-26037eed",
       "title": "Reminder due: Organize apps across virtual desktops",
@@ -722,8 +780,8 @@
   "proactive": {
     "enabled": true,
     "interval_seconds": 60,
-    "last_run_at": "2026-12-17T05:24:43.821Z",
-    "last_summary": "All clear (2 due reminders, 1 pending proposals)."
+    "last_run_at": "2026-12-17T18:40:45.778Z",
+    "last_summary": "All clear (4 due reminders, 1 pending proposals)."
   },
   "devices": [
     {

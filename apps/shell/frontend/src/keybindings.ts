@@ -138,6 +138,46 @@ export function comboLabel(combo: KeyCombo): string {
 // --- persistence ---
 
 const OVERRIDE_KEY = 'nexus-keybindings-v1'
+const keybindingListeners = new Set<() => void>()
+
+export function subscribeKeybindings(listener: () => void): () => void {
+  keybindingListeners.add(listener)
+  return () => {
+    keybindingListeners.delete(listener)
+  }
+}
+
+function notifyKeybindings(): void {
+  for (const listener of keybindingListeners) {
+    try {
+      listener()
+    } catch {
+      /* ignore subscriber error */
+    }
+  }
+}
+
+export function isEditingTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+  )
+}
+
+const EDITING_PRESERVED_ACTIONS = new Set([
+  'undo',
+  'redo',
+  'focus-left',
+  'focus-right',
+  'focus-up',
+  'focus-down',
+  'move-left',
+  'move-right',
+  'move-up',
+  'move-down',
+  'toggle-fullscreen',
+  'toggle-floating',
+])
 
 function loadOverrides(): Record<string, KeyCombo> {
   try {
@@ -188,7 +228,7 @@ function NM(shift: boolean, alt: boolean, key: string): KeyCombo {
   return defaultCombo(false, shift, alt, key)
 }
 
-export function createKeybindings(overrides: Record<string, KeyCombo> = {}): Keybindings {
+export function createKeybindings(overrides?: Record<string, KeyCombo>): Keybindings {
   const actions: Record<string, KeybindingAction> = {}
 
   const register = (action: KeybindingAction) => {
@@ -657,7 +697,7 @@ export function createKeybindings(overrides: Record<string, KeyCombo> = {}): Key
   })
 
   // ---- computed overrides merge ----
-  let currentOverrides = { ...overrides }
+  let currentOverrides = overrides ? { ...overrides } : loadOverrides()
 
   const comboFor = (id: string): KeyCombo => {
     const action = actions[id]
@@ -678,17 +718,20 @@ export function createKeybindings(overrides: Record<string, KeyCombo> = {}): Key
     }
     currentOverrides[id] = combo
     persist()
+    notifyKeybindings()
     return null
   }
 
   const reset = (id: string): void => {
     delete currentOverrides[id]
     persist()
+    notifyKeybindings()
   }
 
   const resetAll = (): void => {
     currentOverrides = {}
     persist()
+    notifyKeybindings()
   }
 
   const persist = (): void => {
@@ -702,8 +745,12 @@ export function createKeybindings(overrides: Record<string, KeyCombo> = {}): Key
   const dispatch = (e: KeyboardEvent, ctx: KeybindingContext): boolean => {
     const combo = comboFromEvent(e)
     if (!combo) return false
+    const typing = isEditingTarget(e.target)
     for (const action of Object.values(actions)) {
       if (comboEqual(combo, comboFor(action.id))) {
+        if (typing && ((!combo.mod && !combo.alt) || EDITING_PRESERVED_ACTIONS.has(action.id))) {
+          return false
+        }
         e.preventDefault()
         const reply = action.handler(ctx)
         if (reply) ctx.say(reply)

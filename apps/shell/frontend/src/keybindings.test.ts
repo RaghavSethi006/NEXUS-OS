@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createKeybindings, comboLabel, type KeybindingContext } from './keybindings'
+import { createKeybindings, comboLabel, subscribeKeybindings, type KeybindingContext } from './keybindings'
 import { createDesktopStore, defaultDesktop } from './wm/desktopStore'
 
 const ctx = (): KeybindingContext => {
@@ -134,5 +134,33 @@ describe('multi-desktop keybindings', () => {
     kb.dispatch(new KeyboardEvent('keydown', { key: 'o', ctrlKey: true, shiftKey: true }), c)
     expect(overviewCalls).toBe(1)
     expect(replies.length).toBeGreaterThan(0)
+  })
+})
+
+describe('persistence, subscribers, and editing guard', () => {
+  it('loads saved localStorage overrides on init and notifies subscribers on bind/reset', () => {
+    window.localStorage.removeItem('nexus-keybindings-v1')
+    let calls = 0
+    const kb1 = createKeybindings()
+    kb1.bind('grow', { mod: true, shift: true, alt: false, key: 'g' })
+
+    const kb2 = createKeybindings()
+    expect(kb2.comboFor('grow')).toEqual({ mod: true, shift: true, alt: false, key: 'g' })
+
+    const unsub = subscribeKeybindings(() => calls++)
+    kb2.resetAll()
+    expect(calls).toBe(1)
+    expect(kb2.comboFor('grow')).toEqual(kb2.actions['grow'].default)
+    unsub()
+  })
+
+  it('preserves Mod+Z undo inside textareas instead of intercepting desktop undo', () => {
+    const kb = createKeybindings()
+    const ta = document.createElement('textarea')
+    document.body.appendChild(ta)
+    const e = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })
+    Object.defineProperty(e, 'target', { value: ta })
+    expect(kb.dispatch(e, ctx())).toBe(false)
+    ta.remove()
   })
 })

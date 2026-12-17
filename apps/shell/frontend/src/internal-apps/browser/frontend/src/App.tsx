@@ -74,6 +74,9 @@ export function BrowserWorkspace({
   const [busy, setBusy] = useState(false)
   const [readers, setReaders] = useState<OpenReader[]>([])
   const [routedLabel, setRoutedLabel] = useState('')
+  const [pendingConfirm, setPendingConfirm] = useState<{ message: string; resolve: (ok: boolean) => void } | null>(null)
+  const pendingConfirmRef = useRef(pendingConfirm)
+  pendingConfirmRef.current = pendingConfirm
   const sequence = useRef(0)
   const readerId = useRef(0)
   const resultsList = useRef<HTMLOListElement>(null)
@@ -83,8 +86,20 @@ export function BrowserWorkspace({
     mounted.current = true
     return () => {
       mounted.current = false
+      pendingConfirmRef.current?.resolve(false)
     }
   }, [])
+
+  const confirmSearch = (message: string) =>
+    new Promise<boolean>(resolve => {
+      setPendingConfirm({
+        message,
+        resolve: (approved) => {
+          setPendingConfirm(null)
+          resolve(approved)
+        },
+      })
+    })
 
   async function presentBestResult(term: string, items: Hit[]) {
     if (!items.length || source === fixtureSource) return
@@ -169,7 +184,7 @@ export function BrowserWorkspace({
     try {
       const page = received ?? (
         agent && !next && source === retrievalSource
-          ? await agentSearch(term, isCurrent)
+          ? await agentSearch(term, isCurrent, undefined, confirmSearch)
           : await source.search(term, undefined, next))
 
       if (!isCurrent()) return
@@ -226,6 +241,7 @@ export function BrowserWorkspace({
 
   function closeResults() {
     sequence.current++
+    pendingConfirmRef.current?.resolve(false)
     setSession(null)
     setBusy(false)
   }
@@ -294,6 +310,15 @@ export function BrowserWorkspace({
               </div>
 
               {notice && <Text className="bw-message">{notice}</Text>}
+              {pendingConfirm && (
+                <div className="bw-confirm" role="alertdialog" aria-label="Confirm agent search">
+                  <Text className="bw-confirm-msg">{pendingConfirm.message}</Text>
+                  <div className="bw-confirm-actions">
+                    <Button variant="action" onClick={() => pendingConfirm.resolve(true)}>allow</Button>
+                    <Button onClick={() => pendingConfirm.resolve(false)}>decline</Button>
+                  </div>
+                </div>
+              )}
               {error && <MediaStates state="error" message={error} />}
 
               {busy && !hits.length && <MediaStates state="loading" />}

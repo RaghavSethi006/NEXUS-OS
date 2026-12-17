@@ -1,16 +1,40 @@
 import { presentInWidget } from '@/apps/mediaInbox'
 import { searchPageFromResponse } from '@/internal-apps/search-results/agentResponse'
+import { useTheme } from '@/theme'
 import type { WidgetPayload } from '@/types/agentEvents'
 import { useEffect, type RefObject } from 'react'
 import { useDesktop } from '@/wm/desktopStore'
+import { emitDataChanged, emitMediaCommand, emitTimerCommand, type ShellDataDomain } from '../events/bus'
 import { useAgent } from './agentStore'
 import { createEngineClient, type EngineClient } from './engineClient'
 import { engineSessionId } from './engineSession'
 import { applyDesktopCommand, desktopSnapshot } from './liveDesktop'
 
+const ALL_DOMAINS: ShellDataDomain[] = [
+  'memory',
+  'calendar',
+  'files',
+  'notifications',
+  'devices',
+  'mail',
+  'tools',
+]
+
+function notifyAffectedDomains(appId: string | null): void {
+  if (appId === 'calendar') emitDataChanged('calendar')
+  if (appId === 'notifications') emitDataChanged('notifications')
+  if (appId === 'memory') emitDataChanged('memory')
+  if (appId === 'devices') emitDataChanged('devices')
+  if (appId === 'mail') emitDataChanged('mail')
+  if (appId === 'files') emitDataChanged('files')
+  if (appId === 'tools') emitDataChanged('tools')
+}
+
 export function EngineConnection({ handle }: { handle: RefObject<EngineClient | null> }) {
   const { store: agent } = useAgent()
   const { store: desktop } = useDesktop()
+  const { theme, setTheme } = useTheme()
+
   useEffect(() => {
     const engine = createEngineClient({
       sessionId: engineSessionId(),
@@ -20,7 +44,14 @@ export function EngineConnection({ handle }: { handle: RefObject<EngineClient | 
       },
       onUiCommand: (command) => {
         agent.pushEvent('ui.command', `${command.action}${command.app_id ? ` ${command.app_id}` : ''}`)
-        return applyDesktopCommand(desktop, command, agent.setAnchor)
+        notifyAffectedDomains(command.app_id)
+        return applyDesktopCommand(desktop, command, {
+          setAnchor: agent.setAnchor,
+          setTheme,
+          getTheme: () => theme,
+          onMediaCommand: emitMediaCommand,
+          onTimerCommand: emitTimerCommand,
+        })
       },
       onEvent(event) {
         switch (event.type) {
@@ -40,6 +71,9 @@ export function EngineConnection({ handle }: { handle: RefObject<EngineClient | 
             if (event.data.widgets.some(widget => widget.kind === 'search')) {
               const page = searchPageFromResponse(event.data)
               desktop.startBrowserSearch(page.query, page)
+            }
+            for (const domain of ALL_DOMAINS) {
+              emitDataChanged(domain)
             }
             agent.say(event.data.speech)
             break
@@ -84,6 +118,6 @@ export function EngineConnection({ handle }: { handle: RefObject<EngineClient | 
       handle.current = null
       engine.close()
     }
-  }, [agent, desktop, handle])
+  }, [agent, desktop, handle, setTheme, theme])
   return null
 }
