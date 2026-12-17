@@ -55,6 +55,7 @@ export interface DesktopCommands {
   canRedo: () => boolean
   tidy: () => string
   closeAll: () => string
+  openAllApps: () => string
 }
 
 /** Desk-wide commands for the gallery and the window-manager widget. */
@@ -77,6 +78,7 @@ export function useDesktopCommands(): DesktopCommands {
       canRedo: () => store.canRedo(),
       tidy: () => store.tidy(),
       closeAll: () => store.closeAll(),
+      openAllApps: () => store.openAllApps(),
     }),
     [store],
   )

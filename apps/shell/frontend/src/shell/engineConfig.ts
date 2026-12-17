@@ -27,7 +27,13 @@ function runtimeDefaultUrl(): string {
 function saved(): string | null {
   try {
     const url = localStorage.getItem(STORAGE_KEY)
-    return url ? trim(url) : null
+    if (!url) return null
+    const clean = trim(url)
+    const inTest = import.meta.env.MODE === 'test' || Boolean(import.meta.env.VITEST)
+    if (!inTest && typeof window !== 'undefined' && window.location.protocol === 'https:' && clean.startsWith('http://')) {
+      return null
+    }
+    return clean
   } catch {
     return null // storage unavailable: env or default carries on
   }

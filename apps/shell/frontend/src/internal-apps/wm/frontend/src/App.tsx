@@ -34,6 +34,9 @@ export function WmApp({ size, mode }: AppProps) {
             <button type="button" className="w-wm-verb" disabled={!commands.canRedo()} onClick={() => commands.redo()}>
               redo
             </button>
+            <button type="button" className="w-wm-verb" onClick={() => commands.openAllApps()}>
+              open all
+            </button>
             {templates.map((tpl) => (
               <button key={tpl.name} type="button" className="w-wm-verb" onClick={() => applyTemplate(tpl.name)}>
                 {tpl.name.toLowerCase()}
@@ -74,6 +77,9 @@ export function WmApp({ size, mode }: AppProps) {
           </button>
           <button type="button" className="w-wm-verb" disabled={!commands.canRedo()} onClick={() => commands.redo()}>
             redo
+          </button>
+          <button type="button" className="w-wm-verb" onClick={() => commands.openAllApps()}>
+            open all
           </button>
           <span className="w-wm-templates">
             {templates.slice(0, 3).map((tpl) => (

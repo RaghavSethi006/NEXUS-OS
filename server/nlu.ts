@@ -8,6 +8,7 @@ export type PlannedIntent =
   | { intent: 'minimize_app'; app_id: string }
   | { intent: 'restore_app'; app_id: string }
   | { intent: 'tidy_desk' }
+  | { intent: 'open_all_apps' }
   | { intent: 'system_diagnostics' }
   | { intent: 'weather_report'; location: string }
   | { intent: 'web_search'; query: string }
@@ -78,6 +79,11 @@ export function classifyDeterministic(rawText: string): PlannedIntent | null {
   }
   if (/^(tidy|tidy desk|tidy desktop)$/i.test(lower)) {
     return { intent: 'tidy_desk' }
+  }
+
+  // Open all apps across multiple desktops
+  if (/\b(open|show|display|arrange|tile|launch)\b.*\b(all|every)\b.*\b(apps?|widgets?)\b/i.test(lower)) {
+    return { intent: 'open_all_apps' }
   }
 
   // Remember -> memory_save / propose

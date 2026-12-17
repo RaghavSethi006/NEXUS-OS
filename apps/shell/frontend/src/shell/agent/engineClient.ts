@@ -139,7 +139,13 @@ export function createEngineClient(options: EngineClientOptions = {}) {
     if (socket) return
     closedByUs = false
     const url = `${baseUrl.replace(/^http/, 'ws')}/api/v1/ws?session_id=${sessionId}`
-    const ws = new WS(url)
+    let ws: WebSocket
+    try {
+      ws = new WS(url)
+    } catch {
+      options.onConnectionChange?.(false)
+      return
+    }
     socket = ws
     ws.onopen = () => {
       if (socket !== ws) return
@@ -149,9 +155,13 @@ export function createEngineClient(options: EngineClientOptions = {}) {
     }
     ws.onmessage = (message) => {
       if (socket !== ws) return
-      const event = JSON.parse(String(message.data)) as ServerEvent
-      if (event.type === 'ui.command') void handleUiCommand(event)
-      options.onEvent?.(event)
+      try {
+        const event = JSON.parse(String(message.data)) as ServerEvent
+        if (event.type === 'ui.command') void handleUiCommand(event)
+        options.onEvent?.(event)
+      } catch {
+        /* ignore malformed ws frame */
+      }
     }
     ws.onclose = () => {
       if (socket !== ws) return
@@ -175,8 +185,22 @@ export function createEngineClient(options: EngineClientOptions = {}) {
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
-    const json = await response.json()
-    if (!response.ok) throw new EngineError(response.status, json.error)
+    let json: unknown = null
+    try {
+      json = await response.json()
+    } catch {
+      if (!response.ok) {
+        throw new EngineError(response.status, { code: 'HTTP_ERROR', message: response.statusText || 'request failed', details: {} })
+      }
+    }
+    if (!response.ok) {
+      const errObj = (json && typeof json === 'object' && 'error' in json ? (json as { error: ApiError }).error : null) ?? {
+        code: 'HTTP_ERROR',
+        message: response.statusText || 'request failed',
+        details: {},
+      }
+      throw new EngineError(response.status, errObj)
+    }
     return json as T
   }
 

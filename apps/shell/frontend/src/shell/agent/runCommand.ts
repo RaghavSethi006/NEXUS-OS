@@ -71,6 +71,8 @@ export function runCommand(text: string, ctx: CommandContext): Reply {
       return { text: desktop.togglePin(cmd.appId) }
     case 'applyTemplate':
       return { text: desktop.applyTemplate(cmd.name) }
+    case 'openAllApps':
+      return { text: desktop.openAllApps() }
     case 'tidy':
       return { text: desktop.tidy() }
     case 'closeAll':

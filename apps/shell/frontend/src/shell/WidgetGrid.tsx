@@ -433,8 +433,8 @@ function chromeRoom() {
 /** The stage the grid may fill: the window minus the chrome and stage padding. */
 function stageRoom() {
   return {
-    width: window.innerWidth - STAGE_PAD * 2,
-    height: window.innerHeight - chromeRoom() - STAGE_PAD * 2,
+    width: Math.max(180, window.innerWidth - STAGE_PAD * 2),
+    height: Math.max(180, window.innerHeight - chromeRoom() - STAGE_PAD * 2),
   }
 }
 

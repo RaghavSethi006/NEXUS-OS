@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { APP_IDS } from '@/apps/registry'
 import { createDesktopStore, defaultDesktop } from './desktopStore'
+import { checkInvariants } from './testing/gridInvariants'
 import { parseCommand } from '@/shell/agent/parseCommand'
 
 beforeEach(() => {
@@ -63,10 +65,32 @@ describe('wm features: undo/redo, pin, rules, templates', () => {
     expect(store.getTemplates().some((t) => t.name === 'Deep Work')).toBe(false)
   })
 
-  it('parses undo, redo, pin, and template NLU commands', () => {
+  it('opens every registered app across multiple desktops with zero grid overlaps', () => {
+    const store = createDesktopStore(defaultDesktop())
+    const reply = store.openAllApps()
+    expect(reply).toContain(`${APP_IDS.length} apps`)
+
+    const pages = store.getPages()
+    expect(pages.length).toBeGreaterThanOrEqual(3)
+
+    const opened = new Set<string>()
+    for (const p of pages) {
+      store.switchPage(p.id)
+      const state = store.getState()
+      expect(checkInvariants(state)).toEqual([])
+      for (const it of state.instances) opened.add(it.appId)
+    }
+
+    for (const id of APP_IDS) {
+      expect(opened.has(id)).toBe(true)
+    }
+  })
+
+  it('parses undo, redo, pin, template, and openAllApps NLU commands', () => {
     expect(parseCommand('undo')).toEqual({ type: 'undo' })
     expect(parseCommand('redo')).toEqual({ type: 'redo' })
     expect(parseCommand('pin clock')).toEqual({ type: 'togglePin', appId: 'clock' })
     expect(parseCommand('apply template Focus')).toEqual({ type: 'applyTemplate', name: 'focus' })
+    expect(parseCommand('open all apps across desktops')).toEqual({ type: 'openAllApps' })
   })
 })

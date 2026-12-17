@@ -347,6 +347,14 @@ async function startServer() {
       return
     }
 
+    if (plan.intent === 'open_all_apps') {
+      store.touchTool('tidy_desktop')
+      publish(run.session_id, 'agent.state', { state: 'acting' }, run.run_id)
+      await dispatchUiCommand(run.session_id, run.run_id, 'open_all_apps', null)
+      completeRun(run, 'Opened all 27 apps across Desktops 1, 2, and 3 (Main, Workspace, Agents & Lab).')
+      return
+    }
+
     if (plan.intent === 'screen_inspect') {
       store.touchTool('screen_inspect')
       const wm = sessionWmState.get(run.session_id)
@@ -1153,9 +1161,14 @@ async function startServer() {
     res.json({ cleared: true })
   })
 
-  // Voice TTS endpoint (signals client SpeechSink to fall back cleanly to Web Speech API)
-  v1.post('/voice/tts', (_req, res) => {
-    apiError(res, 501, 'TTS_UNAVAILABLE', 'Server-side Piper binary not installed; use browser speechSynthesis')
+  // Voice TTS endpoint (returns 204 when server-side Piper binary is absent so SpeechSink degrades cleanly without console errors)
+  v1.post('/voice/tts', (req, res) => {
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : ''
+    if (!text) {
+      return apiError(res, 400, 'INVALID_INPUT', 'text must be a non-empty string')
+    }
+    res.setHeader('X-Nexus-TTS', 'unavailable')
+    res.status(204).end()
   })
 
   // Proactive Engine (#75)
@@ -1348,6 +1361,18 @@ async function startServer() {
       }
     })
   })
+
+  // Product website mounting (/website -> ./website/index.html)
+  const websiteRoot = path.resolve(process.cwd(), 'website')
+  app.use('/website', (req, res, next) => {
+    if (req.originalUrl === '/website' || req.originalUrl.startsWith('/website?')) {
+      const suffix = req.originalUrl.slice('/website'.length)
+      res.redirect(301, `/website/${suffix}`)
+      return
+    }
+    next()
+  })
+  app.use('/website', express.static(websiteRoot))
 
   // Frontend mounting (Vite middleware in dev, dist static in prod)
   const frontendRoot = path.resolve(process.cwd(), 'apps/shell/frontend')

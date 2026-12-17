@@ -36,6 +36,7 @@ export type Command =
   | { type: 'redo' }
   | { type: 'togglePin'; appId: AppId }
   | { type: 'applyTemplate'; name: string }
+  | { type: 'openAllApps' }
 
 const has = (text: string, words: string[]) => words.some((w) => new RegExp(`\\b${w}\\b`).test(text))
 const includes = (text: string, phrases: string[]) => phrases.some((p) => text.includes(p))
@@ -63,6 +64,13 @@ export function parseCommand(input: string): Command {
   const size = findSize(text)
 
   if (has(text, ['help']) || text.includes('what can you do')) return { type: 'help' }
+
+  if (
+    includes(text, ['open all apps', 'open every app', 'show all apps', 'show every app', 'all apps across']) ||
+    text === 'showcase'
+  ) {
+    return { type: 'openAllApps' }
+  }
 
   // The avatar: "move to the top left", "go to the center", "avatar bottom right".
   const anchor = anchorFromText(text)

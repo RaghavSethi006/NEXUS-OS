@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus OS — Calm Spatial Desktop for Apps, Knowledge & Agents</title>
+    <meta
+      name="description"
+      content="Nexus OS is a multi-desktop workspace combining 27 built-in productivity apps, deterministic command routing, and human-approved agent memory."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark">Nexus OS</a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#showcase">Showcase</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#apps">27 Apps</a>
+          <a href="#architecture">Architecture</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="/" class="btn btn-primary">Launch Live Desktop</a>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+            aria-label="Toggle navigation menu"
+          >
+            menu
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation" aria-hidden="true">
+        <a href="#showcase">Showcase</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#apps">27 Apps</a>
+        <a href="#architecture">Architecture</a>
+        <a href="/" class="btn btn-primary">Launch Live Desktop</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Hero + Interactive Walkthrough Reel -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-head">
+            <div>
+              <p class="hero-kicker">Spatial Desktop · Local Runtime · Open Architecture</p>
+              <h1 class="hero-title">One quiet workspace for your apps, writing, and supervised agents.</h1>
+            </div>
+            <div class="hero-summary">
+              <p class="hero-lead">
+                Nexus OS organizes 27 self-contained desktop applications across multi-page fixed grids, pairing keyboard-driven window tiling with deterministic natural-language execution and auditable M1–M5 memory.
+              </p>
+              <div class="hero-cta-row">
+                <a href="/" class="btn btn-primary">Launch Live Desktop</a>
+                <a href="#showcase" class="btn btn-secondary">Explore Screenshots</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-reel" aria-label="Nexus OS live feature walkthrough">
+            <div class="reel-toolbar">
+              <span class="reel-caption">nexus-os-walkthrough · 7 styles &amp; stages · 1280x800 live capture</span>
+              <div class="reel-controls">
+                <button type="button" id="btn-format-webm" class="reel-btn" aria-pressed="true">HD Video (.webm)</button>
+                <button type="button" id="btn-format-gif" class="reel-btn" aria-pressed="false">Animated GIF</button>
+                <button type="button" id="btn-play-toggle" class="reel-btn">Pause</button>
+              </div>
+            </div>
+            <div class="reel-stage">
+              <video
+                id="reel-video"
+                class="reel-media"
+                src="./assets/nexus-demo.webm"
+                poster="./assets/01-desktop-main-paper.png"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <img
+                id="reel-gif"
+                class="reel-media"
+                src="./assets/nexus-demo.gif"
+                alt="Animated Nexus OS feature walkthrough cycling through Warm Paper, Spotlight, Night Ink Workspace, Overview Grid, Sage Agents Lab, High Contrast Documents, and Scratchpad"
+                hidden
+              />
+            </div>
+          </div>
+
+          <div class="hero-metrics" aria-label="System inventory">
+            <div class="metric-item">
+              <span class="metric-value">27 Apps</span>
+              <span class="metric-label">Built-in desktop tools &amp; studios</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">5 Themes &amp; Tints</span>
+              <span class="metric-label">Warm Paper, Night Ink, Sage, Warm, Slate</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">M1 – M5</span>
+              <span class="metric-label">Audited hierarchical memory vault</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">PDF · DOCX · XLSX</span>
+              <span class="metric-label">Native binary exports plus PPTX &amp; MD</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Stage & Style Gallery -->
+      <section id="showcase" class="section section--dark">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-index">01. Visual Styles &amp; Desktop Stages</p>
+              <h2 class="section-title">Inspect every surface, tint, and workflow stage.</h2>
+            </div>
+            <p class="section-desc">
+              Every screenshot below was captured directly from the live Nexus OS runtime across its three seeded virtual desktops, color themes, and overlay chrome states.
+            </p>
+          </div>
+
+          <div id="showcase-tabs" class="showcase-tabs" role="tablist" aria-label="Desktop themes and stages"></div>
+
+          <div class="showcase-viewer">
+            <figure class="showcase-frame">
+              <img
+                id="stage-image"
+                src="./assets/01-desktop-main-paper.png"
+                alt="Nexus OS Warm Paper light desktop running 11 tiled applications cleanly"
+              />
+              <button type="button" id="stage-zoom" class="zoom-trigger">Inspect Full Res</button>
+            </figure>
+
+            <aside class="showcase-meta" aria-live="polite">
+              <div>
+                <p id="stage-eyebrow" class="meta-eyebrow">Desktop 1 · Warm Paper (#f5f4f0) · Ctrl+1</p>
+                <h3 id="stage-title" class="meta-title">Warm Paper · Core Desktop</h3>
+                <p id="stage-copy" class="meta-copy"></p>
+              </div>
+
+              <div class="meta-details">
+                <div class="meta-row">
+                  <span class="meta-key">surface style</span>
+                  <span id="stage-style-val" class="meta-val">Warm Paper / Teal</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">tokens</span>
+                  <div id="stage-swatches" class="swatch-bar" aria-label="Color palette swatches"></div>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">primary chord</span>
+                  <span id="stage-cmd-val" class="meta-val">status / help</span>
+                </div>
+                <div class="stage-nav-row">
+                  <button type="button" id="stage-prev" class="stage-nav-btn">&larr; Previous Stage</button>
+                  <button type="button" id="stage-next" class="stage-nav-btn">Next Stage &rarr;</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capabilities Asymmetric Bento -->
+      <section id="capabilities" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-index">02. Core Architecture</p>
+              <h2 class="section-title">Calm tiling, guarded tools, and local persistence.</h2>
+            </div>
+            <p class="section-desc">
+              Designed under The Quiet Terminal constitution: widgets never overlap or clutter unless explicitly floated, and mutating actions pause for human confirmation.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card bento-wide">
+              <div>
+                <p class="bento-code">Window Manager · Multi-Desktop</p>
+                <h3>Hyprland-inspired 6x4 fixed grid with full undo history</h3>
+                <p>
+                  Every application tile occupies deterministic grid coordinates (1x1, 2x1, 1x2, 2x2, or 4x2) across named virtual desktops. Drag cards with live slot previews, resize cleanly, pin sticky windows across spaces, or switch pages with a single keystroke.
+                </p>
+              </div>
+              <ul class="bento-spec-list">
+                <li><span>Virtual Pages</span><span class="spec-dim">Mod+1..9 · Overview grid</span></li>
+                <li><span>Directional Focus</span><span class="spec-dim">Mod+Arrows · Tab cycle</span></li>
+                <li><span>Layout Stack</span><span class="spec-dim">Mod+Z Undo · Shift+Z Redo</span></li>
+                <li><span>Floating &amp; Pinning</span><span class="spec-dim">Mod+Space · Shift+P</span></li>
+              </ul>
+            </article>
+
+            <article class="bento-card bento-narrow">
+              <div>
+                <p class="bento-code">Intent Engine · Guardrails</p>
+                <h3>Deterministic NLU + Approval Gates</h3>
+                <p>
+                  Spotlight (Mod+K) and Scratchpad (Mod+\) route window verbs instantaneously via local intent resolution, while mutating tools pause cleanly behind explicit approve/decline interrupts.
+                </p>
+              </div>
+              <ul class="bento-spec-list">
+                <li><span>Providers</span><span class="spec-dim">Local NLU · Gemini · Ollama · OpenAI</span></li>
+                <li><span>Agent Controls</span><span class="spec-dim">Pause · Resume · Cancel · Retry</span></li>
+              </ul>
+            </article>
+
+            <article class="bento-card bento-narrow">
+              <div>
+                <p class="bento-code">Document Studio</p>
+                <h3>Author prose, sheets, &amp; decks with real binary export</h3>
+                <p>
+                  Write Markdown memos, calculate live tabular formulas, or outline slide decks inside the Documents widget and export binary files straight to disk or your Downloads folder.
+                </p>
+              </div>
+              <ul class="bento-spec-list">
+                <li><span>Supported Formats</span><span class="spec-dim">PDF · DOCX · XLSX · PPTX · MD</span></li>
+                <li><span>Workspace Integration</span><span class="spec-dim">Direct Save to Files Root</span></li>
+              </ul>
+            </article>
+
+            <article class="bento-card bento-wide">
+              <div>
+                <p class="bento-code">Memory Vault · M1 to M5</p>
+                <h3>Auditable hierarchical memory with provenance tracking</h3>
+                <p>
+                  Separate volatile session state from durable facts and personal identity fields. Candidate agent memories enter a structured proposals inbox so you choose what gets persisted, edited, pinned, exported as JSON, or forgotten.
+                </p>
+              </div>
+              <ul class="bento-spec-list">
+                <li><span>Memory Tiers</span><span class="spec-dim">M1 Session · M2..M5 Persistent</span></li>
+                <li><span>Review Queue</span><span class="spec-dim">Approve / Reject Proposals</span></li>
+                <li><span>Identity Store</span><span class="spec-dim">Location · Sensitivity Flags</span></li>
+                <li><span>Index Maintenance</span><span class="spec-dim">Health Check · Rebuild · Export</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Complete 27-App Directory -->
+      <section id="apps" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-index">03. Integrated Ecosystem</p>
+              <h2 class="section-title">All 27 built-in applications across 3 desktops.</h2>
+            </div>
+            <p class="section-desc">
+              Every widget adapts cleanly across 1x1 compact readouts, 2x2 workspace cards, and full-screen studio views without external runtime clutter.
+            </p>
+          </div>
+
+          <div class="category-tabs" role="tablist" aria-label="Filter applications by category">
+            <button type="button" class="category-tab" data-app-cat="all" role="tab" aria-selected="true">All 27 Apps</button>
+            <button type="button" class="category-tab" data-app-cat="core" role="tab" aria-selected="false">Core Desk</button>
+            <button type="button" class="category-tab" data-app-cat="studio" role="tab" aria-selected="false">Productivity Studio</button>
+            <button type="button" class="category-tab" data-app-cat="knowledge" role="tab" aria-selected="false">Web &amp; Knowledge</button>
+            <button type="button" class="category-tab" data-app-cat="agents" role="tab" aria-selected="false">Agents &amp; Memory</button>
+            <button type="button" class="category-tab" data-app-cat="media" role="tab" aria-selected="false">Media &amp; Hardware</button>
+          </div>
+
+          <div id="apps-grid" class="apps-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Architecture & Shortcuts Reference -->
+      <section id="architecture" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-index">04. System Stack</p>
+              <h2 class="section-title">Four cleanly decoupled layers, synced in real time.</h2>
+            </div>
+            <p class="section-desc">
+              No widget imports window manager internals directly. Applications speak strictly through typed desktop commands, WebSocket events, and REST v1 endpoints.
+            </p>
+          </div>
+
+          <div class="arch-grid">
+            <article class="arch-layer">
+              <span class="arch-layer-num">Layer 01</span>
+              <h3>Design &amp; Shell UI</h3>
+              <p>React 19, CSS Design Tokens, Warm Paper &amp; Night Ink themes, Sage/Warm/Slate surface tints, and tactile DotField physics.</p>
+            </article>
+            <article class="arch-layer">
+              <span class="arch-layer-num">Layer 02</span>
+              <h3>Fixed-Grid Window Manager</h3>
+              <p>Collision-free slot packing, multi-page workspace persistence, drag-and-resize math, and full layout undo/redo snapshots.</p>
+            </article>
+            <article class="arch-layer">
+              <span class="arch-layer-num">Layer 03</span>
+              <h3>Engine &amp; Intent Router</h3>
+              <p>Node/Express + FastAPI compatible v1 contracts, live WebSocket `/api/v1/ws` stream, NLU planning, and tool approval pauses.</p>
+            </article>
+            <article class="arch-layer">
+              <span class="arch-layer-num">Layer 04</span>
+              <h3>Local Data &amp; Retrieval</h3>
+              <p>Workspace file sandbox, M1–M5 memory vault, real web search + readable extraction, weather, mail, and binary doc exporters.</p>
+            </article>
+          </div>
+
+          <div class="shortcuts-strip">
+            <div>
+              <h3 class="shortcuts-title">Built for keyboard speed</h3>
+              <p class="shortcuts-sub">
+                Every action below is customizable inside the Settings application and persists cleanly to both browser storage and the backend engine.
+              </p>
+            </div>
+            <div class="chord-list">
+              <div class="chord-row"><span>Summon Spotlight / Ask</span><kbd class="chord-key">Mod + K</kbd></div>
+              <div class="chord-row"><span>Drop Scratchpad Console</span><kbd class="chord-key">Mod + \</kbd></div>
+              <div class="chord-row"><span>Multi-Desktop Overview</span><kbd class="chord-key">Mod + Shift + O</kbd></div>
+              <div class="chord-row"><span>Switch Desktop 1..9</span><kbd class="chord-key">Mod + 1..9</kbd></div>
+              <div class="chord-row"><span>Toggle Floating / Tiling</span><kbd class="chord-key">Mod + Space</kbd></div>
+              <div class="chord-row"><span>Lock Screen / Unlock</span><kbd class="chord-key">Mod + Shift + L</kbd></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Action Band -->
+      <section class="cta-band">
+        <div class="container cta-box">
+          <div>
+            <h2>Experience the live workspace in your browser.</h2>
+            <p>
+              Launch all 27 built-in applications, test Spotlight queries, flip across Light, Dark, and High-Contrast themes, and inspect live engine runs right now.
+            </p>
+          </div>
+          <a href="/" class="btn btn-primary">Launch Live Desktop</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Nexus OS · MIT Open Source Desktop Environment</span>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="/">Live Desktop</a>
+          <a href="#showcase">Screenshots</a>
+          <a href="#apps">27 Apps</a>
+          <a href="#architecture">Architecture</a>
+        </nav>
+      </div>
+    </footer>
+
+    <dialog id="lightbox-dialog" class="lightbox" aria-label="Full resolution screenshot preview">
+      <div class="lightbox-bar">
+        <span id="lightbox-label">Screenshot Preview</span>
+        <button type="button" id="lightbox-close" class="lightbox-close">close [Esc]</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

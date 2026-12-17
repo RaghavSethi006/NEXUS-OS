@@ -25,6 +25,10 @@ export function applyDesktopCommand(
     store.tidy()
     return { ok: true, wmState: desktopSnapshot(store) }
   }
+  if (action === 'open_all_apps') {
+    store.openAllApps()
+    return { ok: true, wmState: desktopSnapshot(store) }
+  }
   if (action === 'set_avatar_position') {
     const raw = String(command.data?.position ?? '').replace(/_/g, '-')
     if (isAnchor(raw) && setAnchor) {

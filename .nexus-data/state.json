@@ -46,7 +46,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": "2026-12-03T23:24:15.225Z"
+      "last_used_at": "2026-12-17T05:24:01.387Z"
     },
     {
       "tool_id": "memory_lookup",
@@ -61,7 +61,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": null
+      "last_used_at": "2026-12-17T04:48:14.832Z"
     },
     {
       "tool_id": "memory_save",
@@ -211,7 +211,7 @@
       "base_policy": "auto_approve",
       "policy_locked": false,
       "require_approval": false,
-      "last_used_at": "2026-12-03T18:35:26.372Z"
+      "last_used_at": "2026-12-17T05:00:24.439Z"
     },
     {
       "tool_id": "reminder_create",
@@ -295,13 +295,13 @@
       "name": "Default",
       "layout": {
         "version": 1,
-        "savedAt": "2026-12-03T23:24:16.946Z",
+        "savedAt": "2026-12-17T05:15:55.767Z",
         "session": {
           "pages": {
             "desktop-1": {
               "instances": [
                 {
-                  "id": "clock-mx7wbovv1",
+                  "id": "clock-mxr3w37a1",
                   "appId": "clock",
                   "size": "2x2",
                   "col": 0,
@@ -309,7 +309,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "browser-mx7wbovv2",
+                  "id": "browser-mxr3w37a2",
                   "appId": "browser",
                   "size": "2x2",
                   "col": 2,
@@ -317,7 +317,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "notes-mx7wbovv3",
+                  "id": "notes-mxr3w37a3",
                   "appId": "notes",
                   "size": "2x1",
                   "col": 4,
@@ -325,7 +325,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "gallery-mx7wbovv4",
+                  "id": "gallery-mxr3w37a4",
                   "appId": "gallery",
                   "size": "1x2",
                   "col": 4,
@@ -333,7 +333,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "timer-mx7wbovv5",
+                  "id": "timer-mxr3w37a5",
                   "appId": "timer",
                   "size": "1x1",
                   "col": 5,
@@ -341,7 +341,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "wm-mx7wbovv6",
+                  "id": "wm-mxr3w37a6",
                   "appId": "wm",
                   "size": "2x1",
                   "col": 0,
@@ -349,7 +349,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "files-mx7wbovv7",
+                  "id": "files-mxr3w37a7",
                   "appId": "files",
                   "size": "2x1",
                   "col": 2,
@@ -357,7 +357,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "monitor-mx7wbovv8",
+                  "id": "monitor-mxr3w37a8",
                   "appId": "monitor",
                   "size": "1x1",
                   "col": 5,
@@ -365,7 +365,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "calendar-mx7wbovv9",
+                  "id": "calendar-mxr3w37a9",
                   "appId": "calendar",
                   "size": "2x1",
                   "col": 0,
@@ -373,7 +373,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "settings-mx7wbovv10",
+                  "id": "settings-mxr3w37a10",
                   "appId": "settings",
                   "size": "1x1",
                   "col": 2,
@@ -381,7 +381,7 @@
                   "mode": "widget"
                 },
                 {
-                  "id": "terminal-mx7wbovv11",
+                  "id": "terminal-mxr3w37a11",
                   "appId": "terminal",
                   "size": "2x1",
                   "col": 3,
@@ -389,13 +389,21 @@
                   "mode": "widget"
                 }
               ],
-              "focusedId": "terminal-mx7wbovv11"
+              "focusedId": null
+            },
+            "desktop-mxr3w6xr-23": {
+              "instances": [],
+              "focusedId": null
+            },
+            "desktop-mxr3w769-24": {
+              "instances": [],
+              "focusedId": null
             }
           },
           "activePageId": "desktop-1",
           "instances": [
             {
-              "id": "clock-mx7wbovv1",
+              "id": "clock-mxr3w37a1",
               "appId": "clock",
               "size": "2x2",
               "col": 0,
@@ -403,7 +411,7 @@
               "mode": "widget"
             },
             {
-              "id": "browser-mx7wbovv2",
+              "id": "browser-mxr3w37a2",
               "appId": "browser",
               "size": "2x2",
               "col": 2,
@@ -411,7 +419,7 @@
               "mode": "widget"
             },
             {
-              "id": "notes-mx7wbovv3",
+              "id": "notes-mxr3w37a3",
               "appId": "notes",
               "size": "2x1",
               "col": 4,
@@ -419,7 +427,7 @@
               "mode": "widget"
             },
             {
-              "id": "gallery-mx7wbovv4",
+              "id": "gallery-mxr3w37a4",
               "appId": "gallery",
               "size": "1x2",
               "col": 4,
@@ -427,7 +435,7 @@
               "mode": "widget"
             },
             {
-              "id": "timer-mx7wbovv5",
+              "id": "timer-mxr3w37a5",
               "appId": "timer",
               "size": "1x1",
               "col": 5,
@@ -435,7 +443,7 @@
               "mode": "widget"
             },
             {
-              "id": "wm-mx7wbovv6",
+              "id": "wm-mxr3w37a6",
               "appId": "wm",
               "size": "2x1",
               "col": 0,
@@ -443,7 +451,7 @@
               "mode": "widget"
             },
             {
-              "id": "files-mx7wbovv7",
+              "id": "files-mxr3w37a7",
               "appId": "files",
               "size": "2x1",
               "col": 2,
@@ -451,7 +459,7 @@
               "mode": "widget"
             },
             {
-              "id": "monitor-mx7wbovv8",
+              "id": "monitor-mxr3w37a8",
               "appId": "monitor",
               "size": "1x1",
               "col": 5,
@@ -459,7 +467,7 @@
               "mode": "widget"
             },
             {
-              "id": "calendar-mx7wbovv9",
+              "id": "calendar-mxr3w37a9",
               "appId": "calendar",
               "size": "2x1",
               "col": 0,
@@ -467,7 +475,7 @@
               "mode": "widget"
             },
             {
-              "id": "settings-mx7wbovv10",
+              "id": "settings-mxr3w37a10",
               "appId": "settings",
               "size": "1x1",
               "col": 2,
@@ -475,7 +483,7 @@
               "mode": "widget"
             },
             {
-              "id": "terminal-mx7wbovv11",
+              "id": "terminal-mxr3w37a11",
               "appId": "terminal",
               "size": "2x1",
               "col": 3,
@@ -483,12 +491,16 @@
               "mode": "widget"
             }
           ],
-          "focusedId": "terminal-mx7wbovv11",
-          "stickyAppIds": []
+          "focusedId": null,
+          "stickyAppIds": [],
+          "pageNames": {
+            "desktop-mxr3w6xr-23": "Desktop 2",
+            "desktop-mxr3w769-24": "Desktop 3"
+          }
         }
       },
       "created_at": "2026-12-03T23:24:15.637Z",
-      "updated_at": "2026-12-03T23:24:15.637Z"
+      "updated_at": "2026-12-17T05:15:55.774Z"
     }
   },
   "memories": [
@@ -710,8 +722,8 @@
   "proactive": {
     "enabled": true,
     "interval_seconds": 60,
-    "last_run_at": "2026-12-03T23:31:37.728Z",
-    "last_summary": "Raised 2 proactive alert(s) (2 due reminders, 1 pending proposals)."
+    "last_run_at": "2026-12-17T05:24:43.821Z",
+    "last_summary": "All clear (2 due reminders, 1 pending proposals)."
   },
   "devices": [
     {

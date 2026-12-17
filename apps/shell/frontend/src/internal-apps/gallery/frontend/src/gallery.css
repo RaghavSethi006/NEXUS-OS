@@ -9,10 +9,34 @@
   min-height: 0;
 }
 
+.w-gallery-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  flex-wrap: wrap;
+}
+
 .w-gallery-head {
   margin: 0;
   font: var(--fs-label) var(--mono);
   color: var(--muted);
+}
+
+.w-gallery-all-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-key);
+  background: transparent;
+  color: var(--ink);
+  font: var(--fs-micro) var(--mono);
+  cursor: pointer;
+}
+
+.w-gallery-all-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .w-gallery-grid,

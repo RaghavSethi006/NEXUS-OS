@@ -19,9 +19,38 @@
 
 ---
 
+## Feature Walkthrough & Visual Showcase
+
+Explore the dedicated static product site in [`website/`](website/index.html) (served live at [`http://localhost:3000/website/`](http://localhost:3000/website/) when running the dev server) or preview all themes and stages below.
+
+<p align="center">
+  <img src="website/assets/nexus-demo.gif" alt="Nexus OS Live Feature Walkthrough across Warm Paper, Spotlight, Night Ink Workspace, Overview Grid, Sage Agents Lab, High Contrast Documents, and Scratchpad" width="900" />
+</p>
+
+### Visual Styles & Desktop Stages
+
+| Warm Paper · Core Desktop (`Ctrl+1`) | Night Ink Dark · Workspace (`Ctrl+2`) |
+|:---:|:---:|
+| ![Warm Paper Core Desktop](website/assets/01-desktop-main-paper.png) | ![Night Ink Workspace Desktop](website/assets/02-desktop-workspace-dark.png) |
+| **Sage Tint · Agents & Retrieval Lab (`Ctrl+3`)** | **Warm Tint · Spotlight Launcher (`Mod+K`)** |
+| ![Sage Agents Lab](website/assets/03-desktop-agents-sage.png) | ![Warm Spotlight Glass Launcher](website/assets/04-spotlight-warm.png) |
+| **Night Ink · Multi-Desktop Overview (`Mod+Shift+O`)** | **Slate Cobalt High Contrast · Documents Studio** |
+| ![Multi-Desktop Overview Grid](website/assets/05-overview-dark.png) | ![Slate High Contrast Documents Studio](website/assets/06-documents-slate-hc.png) |
+
+<details>
+<summary><strong>Scratchpad Console &amp; MenuBar Quick Settings (Mod+\)</strong></summary>
+
+<p align="center">
+  <img src="website/assets/07-scratchpad-quicksettings.png" alt="Nexus OS Night Ink Scratchpad Console and MenuBar Quick Settings" width="820" />
+</p>
+
+</details>
+
+---
+
 ## Retrieval tool implementation
 
-The headless Chromium retrieval tools have their own [run guide](docs/retrieval/README.md), [API reference](docs/retrieval/api.md), [architecture](docs/retrieval/architecture.md), and [test and packaging guide](docs/retrieval/testing.md). Start there to test search fixtures and live page fetching. The broader desktop sections below include scaffold and planned capabilities.
+The headless Chromium retrieval tools have their own [run guide](docs/retrieval/README.md), [API reference](docs/retrieval/api.md), [architecture](docs/retrieval/architecture.md), and [test and packaging guide](docs/retrieval/testing.md). Start there to test search fixtures and live page fetching. The broader desktop sections below document both active web/Express capabilities and native desktop architecture.
 
 ## Executive Overview
 
@@ -57,22 +86,12 @@ nexus-os/
 │   │   │   │   ├── ui/                     # shared ASCII primitives (AsciiFrame, …)
 │   │   │   │   ├── theme/                  # light/dark tokens, ThemeProvider
 │   │   │   │   ├── hooks/                  # useIPC, useGesture
-│   │   │   │   ├── internal-apps/          # internal apps (each: frontend + backend)
-│   │   │   │   │   ├── notes/
-│   │   │   │   │   │   ├── frontend/       # React widget UI
-│   │   │   │   │   │   ├── backend/        # notes logic + storage adapter
-│   │   │   │   │   │   └── README.md
-│   │   │   │   │   ├── files/
-│   │   │   │   │   ├── terminal/
-│   │   │   │   │   ├── system-monitor/
-│   │   │   │   │   ├── clock/
-│   │   │   │   │   ├── timer/
-│   │   │   │   │   ├── gallery/
-│   │   │   │   │   ├── browser/
-│   │   │   │   │   ├── wm/
-│   │   │   │   │   ├── settings/
-│   │   │   │   │   ├── calc/
-│   │   │   │   │   └── calendar/
+│   │   │   │   ├── internal-apps/          # 27 internal apps (agents, browser, calc, calendar,
+│   │   │   │   │                           # clipboard, clock, devices, documents, files,
+│   │   │   │   │                           # gallery, globe, mail, memory, music, notes,
+│   │   │   │   │                           # notifications, reader, search-results, settings,
+│   │   │   │   │                           # system-monitor, terminal, timer, tools,
+│   │   │   │   │                           # video, vision, weather, wm)
 │   │   │   │   ├── vision/                 # MediaPipe landmark detection
 │   │   │   │   ├── types/                  # WindowState, IPC schemas
 │   │   │   │   ├── App.tsx
@@ -88,9 +107,9 @@ nexus-os/
 │       ├── backend/
 │       │   ├── agent/
 │       │   │   ├── tools/                  # window + web discovery tools
-│       │   │   ├── memory/                 # short-term buffers
+│       │   │   ├── memory/                 # M1–M5 memory buffers & proposals
 │       │   │   ├── providers/              # Ollama / OpenAI / Anthropic adapters
-│       │   │   └── loop.py                 # ReAct execution loop
+│       │   │   └── core.py                 # ReAct execution & approval loop
 │       │   ├── schemas/                    # Pydantic I/O schemas
 │       │   ├── database/                   # SQLite session management
 │       │   └── main.py                     # FastAPI entry point
@@ -98,6 +117,12 @@ nexus-os/
 │       │   └── README.md
 │       │
 │       └── README.md
+│
+├── website/                                # Static Product Showcase Site (/website)
+│   ├── assets/                             # Curated screenshots, .webm reel, & .gif walkthrough
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
 │
 ├── src-tauri/                              # Rust Desktop Core (Native Systems Core)
 │   ├── src/
@@ -254,6 +279,19 @@ cd ..\..
 ```
 
 ### 4. Run in Development
+
+#### Unified Web Runtime (Recommended)
+Run the unified Node/Express + Vite development server on port `3000`:
+
+```bash
+npm install
+npm run dev
+```
+
+- Live Desktop Shell: `http://localhost:3000/`
+- Product Website & Screenshot Showcase: `http://localhost:3000/website/`
+
+#### Python Sidecar + Tauri Native Runtime
 ```powershell
 # Terminal A - engine
 cd apps/engine/backend

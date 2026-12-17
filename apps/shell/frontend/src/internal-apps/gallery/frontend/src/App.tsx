@@ -25,7 +25,12 @@ export function GalleryApp({ size, mode }: AppProps) {
   if (mode === 'fullscreen') {
     return (
       <div className="w-gallery" data-view="full">
-        <p className="w-gallery-head">every app · a dot means it's already on the desk</p>
+        <div className="w-gallery-head-row">
+          <p className="w-gallery-head">every app · a dot means it's already on the desk</p>
+          <button type="button" className="w-gallery-all-btn" onClick={() => commands.openAllApps()}>
+            open all across desktops
+          </button>
+        </div>
         <ul className="w-gallery-grid w-gallery-grid--full">
           {APP_IDS.map((id) => (
             <Tile key={id} id={id} desk={status.get(id) ?? null} onOpen={open} showSizes />

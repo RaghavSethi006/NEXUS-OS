@@ -361,6 +361,16 @@
   padding: 0;
 }
 
+.nx-glass {
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 12px 32px var(--shadow-float);
+}
+
 .nx-panel-label {
   margin-bottom: var(--s-md);
 }

@@ -21,8 +21,21 @@ import './ui/templates/templates.css'
 import './shell/shell.css'
 import './shell/chrome/chrome.css'
 
+import { ErrorBoundary } from './ui'
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <Desktop />
+    <ErrorBoundary
+      label="nexus desktop"
+      onReset={() => {
+        try {
+          localStorage.removeItem('nexus-desktop-v1')
+        } catch {
+          /* ignore */
+        }
+      }}
+    >
+      <Desktop />
+    </ErrorBoundary>
   </React.StrictMode>,
 )

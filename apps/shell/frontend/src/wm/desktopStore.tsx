@@ -13,7 +13,7 @@ import type { SearchPayload } from '@/internal-apps/browser/frontend/src/source'
 // restores it if newer. Without the engine the cache alone keeps the layout.
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { allowsSize, getApp, isAppId, nearestSize, type AppId } from '@/apps/registry'
+import { APP_IDS, allowsSize, getApp, isAppId, nearestSize, type AppId } from '@/apps/registry'
 import type { ResultSet } from '@/internal-apps/search-results/fixtures'
 import type { SearchResult } from '@/types/search'
 import type { AppMode } from '@/apps/types'
@@ -141,6 +141,88 @@ export function defaultDesktop(): DesktopState {
     focusedId: null,
     stickyAppIds: [],
   }
+}
+
+/** Curated 3-desktop layout opening every registered Nexus OS app without overlaps on 6x4+. */
+export function buildShowcasePages(): {
+  pages: Record<string, PageState>
+  pageNames: Record<string, string>
+} {
+  const desktop1: AppInstance[] = [
+    instance('clock', '2x2', { col: 0, row: 0 }),
+    instance('browser', '2x2', { col: 2, row: 0 }),
+    instance('notes', '2x1', { col: 4, row: 0 }),
+    instance('gallery', '1x2', { col: 4, row: 1 }),
+    instance('timer', '1x1', { col: 5, row: 1 }),
+    instance('wm', '2x1', { col: 0, row: 2 }),
+    instance('files', '2x1', { col: 2, row: 2 }),
+    instance('monitor', '1x1', { col: 5, row: 2 }),
+    instance('calendar', '2x1', { col: 0, row: 3 }),
+    instance('settings', '1x1', { col: 2, row: 3 }),
+    instance('terminal', '2x1', { col: 3, row: 3 }),
+  ]
+
+  const desktop2: AppInstance[] = [
+    instance('documents', '2x2', { col: 0, row: 0 }),
+    instance('mail', '2x2', { col: 2, row: 0 }),
+    instance('globe', '2x2', { col: 4, row: 0 }),
+    instance('weather', '2x1', { col: 0, row: 2 }),
+    instance('devices', '2x1', { col: 2, row: 2 }),
+    instance('notifications', '2x1', { col: 4, row: 2 }),
+    instance('clipboard', '2x1', { col: 0, row: 3 }),
+    instance('music', '2x1', { col: 2, row: 3 }),
+    instance('calc', '1x1', { col: 4, row: 3 }),
+  ]
+
+  const desktop3: AppInstance[] = [
+    instance('agents', '2x2', { col: 0, row: 0 }),
+    instance('tools', '2x2', { col: 2, row: 0 }),
+    instance('memory', '2x2', { col: 4, row: 0 }),
+    instance('search-results', '2x2', { col: 0, row: 2 }),
+    instance('reader', '2x2', { col: 2, row: 2 }),
+    instance('video', '2x1', { col: 4, row: 2 }),
+    instance('vision', '2x1', { col: 4, row: 3 }),
+  ]
+
+  const pages: Record<string, PageState> = {
+    'desktop-1': { instances: desktop1, focusedId: desktop1[0]?.id ?? null },
+    'desktop-2': { instances: desktop2, focusedId: desktop2[0]?.id ?? null },
+    'desktop-3': { instances: desktop3, focusedId: desktop3[0]?.id ?? null },
+  }
+  const pageNames: Record<string, string> = {
+    'desktop-1': 'Main',
+    'desktop-2': 'Workspace',
+    'desktop-3': 'Agents & Lab',
+  }
+
+  // Dynamically place any future registered apps that are not in the curated sets above.
+  const placed = new Set<AppId>([
+    ...desktop1.map((i) => i.appId),
+    ...desktop2.map((i) => i.appId),
+    ...desktop3.map((i) => i.appId),
+  ])
+  let overflowIdx = 4
+  for (const appId of APP_IDS) {
+    if (placed.has(appId)) continue
+    const size = nearestSize(appId, getApp(appId).defaultSize)
+    let didPlace = false
+    for (const pid of Object.keys(pages)) {
+      const slot = findSlot(pages[pid].instances, size)
+      if (slot) {
+        pages[pid].instances.push(instance(appId, size, slot))
+        didPlace = true
+        break
+      }
+    }
+    if (!didPlace) {
+      const extraId = `desktop-${overflowIdx++}`
+      pages[extraId] = { instances: [instance(appId, size, { col: 0, row: 0 })], focusedId: null }
+      pageNames[extraId] = `Extra ${overflowIdx - 4}`
+    }
+    placed.add(appId)
+  }
+
+  return { pages, pageNames }
 }
 
 export type DesktopStore = ReturnType<typeof createDesktopStore>
@@ -734,7 +816,14 @@ export function createDesktopStore(initial: Partial<DesktopState>) {
     }
   }
 
-  const defaultNameFor = (pageId: string): string => (pageId === 'desktop-1' ? 'Main' : pageId)
+  const defaultNameFor = (pageId: string): string =>
+    pageId === 'desktop-1'
+      ? 'Main'
+      : pageId === 'desktop-2'
+        ? 'Workspace'
+        : pageId === 'desktop-3'
+          ? 'Agents & Lab'
+          : pageId
 
   const initPageMeta = (pageId: string, name: string) => {
     if (!pageMeta.has(pageId)) pageMeta.set(pageId, { name, stickyAppIds: [...current.stickyAppIds] })
@@ -1012,6 +1101,20 @@ export function createDesktopStore(initial: Partial<DesktopState>) {
     return ok ? 'deleted template.' : 'built-in templates cannot be deleted.'
   }
 
+  const openAllApps = (): string => {
+    pushHistory()
+    const { pages: nextPages, pageNames } = buildShowcasePages()
+    current.pages = nextPages
+    current.activePageId = 'desktop-1'
+    current.pageNames = pageNames
+    pageMeta.clear()
+    for (const [pid, name] of Object.entries(pageNames)) {
+      pageMeta.set(pid, { name, stickyAppIds: [...current.stickyAppIds] })
+    }
+    set(current)
+    return `opened all ${APP_IDS.length} apps across ${Object.keys(nextPages).length} desktops.`
+  }
+
   const getRules = (): Partial<Record<AppId, WindowRule>> => readWindowRules()
 
   const setRule = (appId: AppId, rule: WindowRule | null): string => {
@@ -1130,6 +1233,7 @@ export function createDesktopStore(initial: Partial<DesktopState>) {
     saveTemplate,
     applyTemplate,
     deleteTemplate,
+    openAllApps,
     getRules,
     setRule,
   }
